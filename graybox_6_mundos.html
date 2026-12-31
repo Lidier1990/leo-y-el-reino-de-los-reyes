@@ -1,0 +1,6681 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Graybox Studio (Mundos 1–6) · Leo y el Reino de los Reyes</title>
+  <style>
+    :root {
+      --bg: #0f1322; --panel: #181e36; --ink: #090b14;
+      --gold: #ffd24c; --mint: #42c985; --cyan: #4dabf7;
+      --violet: #c084fc; --coral: #f0645a; --cream: #fff6e3;
+    }
+    * { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
+    html, body {
+      margin: 0; padding: 0; width: 100%; height: 100%;
+      background: var(--bg); color: var(--cream);
+      font-family: system-ui, -apple-system, sans-serif; overflow: hidden;
+    }
+    #app { display: grid; grid-template-rows: auto 44px 1fr auto; width: 100vw; height: 100dvh; }
+    header {
+      background: var(--panel); border-bottom: 2px solid #2b355c;
+      padding: 6px 12px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; font-size: 12px;
+    }
+    .brand { display: flex; align-items: center; gap: 8px; font-weight: 800; flex-wrap: wrap; }
+    .badge { background: var(--gold); color: var(--ink); padding: 2px 8px; border-radius: 6px; font-size: 11px; font-weight: 900; }
+    .world-tabs { display: flex; gap: 4px; }
+    .stats, .toggles { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .pill {
+      background: #101528; border: 1px solid #33406e; padding: 3px 9px; border-radius: 999px;
+      font-weight: 700; font-size: 11px; display: inline-flex; align-items: center; gap: 5px;
+    }
+    button.ui-btn {
+      background: #253057; color: var(--cream); border: 1px solid #495c9c;
+      border-radius: 6px; padding: 4px 8px; font-size: 11px; font-weight: 700; cursor: pointer;
+    }
+    button.ui-btn.active { background: var(--gold); color: var(--ink); border-color: var(--gold); }
+    #minimap-wrap { background: #0b0e1a; border-bottom: 1px solid #263054; position: relative; }
+    #minimap { width: 100%; height: 100%; display: block; }
+    #viewport { position: relative; width: 100%; height: 100%; overflow: hidden; }
+    #game-canvas { width: 100%; height: 100%; display: block; touch-action: none; }
+    #toast {
+      position: absolute; top: 12px; left: 50%; transform: translateX(-50%);
+      background: rgba(16, 21, 40, 0.94); border: 2px solid var(--gold);
+      padding: 7px 16px; border-radius: 10px; font-weight: 800; font-size: 13px;
+      pointer-events: none; opacity: 0; transition: opacity 0.2s ease;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.45); text-align: center; max-width: 90vw;
+    }
+    #toast.show { opacity: 1; }
+    #comp-dock {
+      position: absolute; right: 12px; top: 50%; transform: translateY(-50%);
+      display: flex; flex-direction: column; gap: 6px; z-index: 10;
+    }
+    .comp-btn {
+      width: 64px; height: 50px; border-radius: 10px; background: rgba(20, 26, 48, 0.92);
+      border: 2px solid #41528c; color: var(--cream); font-weight: 800; font-size: 10px;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; cursor: pointer;
+    }
+    .comp-btn.locked { opacity: 0.35; filter: grayscale(1); }
+    .comp-btn.hinted { border-color: var(--gold); box-shadow: 0 0 14px rgba(255, 210, 76, 0.8); transform: scale(1.06); }
+    footer {
+      background: var(--panel); border-top: 2px solid #2b355c;
+      padding: 6px 12px; display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 11px;
+    }
+    .touch-bar { display: flex; gap: 6px; align-items: center; }
+    .pad-btn {
+      min-width: 48px; height: 40px; border-radius: 8px; background: #27335c; border: 2px solid #5266ad;
+      color: var(--cream); font-weight: 900; font-size: 13px; cursor: pointer; touch-action: none;
+    }
+    .pad-btn.action { background: #226b50; border-color: var(--mint); min-width: 92px; }
+    .pad-btn.jump { background: #8a5a14; border-color: var(--gold); min-width: 68px; }
+    #victory-modal {
+      position: fixed; inset: 0; background: rgba(9, 11, 20, 0.84);
+      display: none; align-items: center; justify-content: center; z-index: 50;
+    }
+    #victory-modal.open { display: flex; }
+    .modal-card {
+      background: var(--panel); border: 3px solid var(--gold); border-radius: 16px;
+      padding: 24px 28px; max-width: 460px; text-align: center;
+    }
+  </style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <div class="brand">
+      <span class="badge">GRAYBOX STUDIO</span>
+      <div class="world-tabs" id="world-tabs">
+        <button class="ui-btn active" data-w="1">M1</button>
+        <button class="ui-btn" data-w="2">M2</button>
+        <button class="ui-btn" data-w="3">M3</button>
+        <button class="ui-btn" data-w="4">M4</button>
+        <button class="ui-btn" data-w="5">M5</button>
+        <button class="ui-btn" data-w="6">M6</button>
+      </div>
+      <span id="region-indicator">Mundo 1</span>
+    </div>
+    <div class="stats">
+      <div class="pill">Objetivos: <span id="stat-obj">0/4</span></div>
+      <div class="pill">⭐ <span id="stat-stars">0/4</span></div>
+      <div class="pill">🪙 <span id="stat-coins">0</span></div>
+      <div class="pill">❤️ <span id="stat-hp">5/5</span></div>
+    </div>
+    <div class="toggles">
+      <button id="btn-guides" class="ui-btn active" type="button">[G] Guías</button>
+      <button id="btn-reset" class="ui-btn" type="button">[R] Reiniciar</button>
+    </div>
+  </header>
+
+  <div id="minimap-wrap"><canvas id="minimap"></canvas></div>
+
+  <div id="viewport">
+    <canvas id="game-canvas"></canvas>
+    <div id="toast"></div>
+    <div id="comp-dock">
+      <button class="comp-btn locked" id="dock-paloma"><span>[1] PALOMA</span></button>
+      <button class="comp-btn locked" id="dock-papa"><span>[2] PAPÁ</span></button>
+      <button class="comp-btn locked" id="dock-adri"><span>[3] ADRI</span></button>
+      <button class="comp-btn locked" id="dock-belcebu"><span>[4] BELCEBÚ</span></button>
+    </div>
+  </div>
+
+  <footer>
+    <div><b>WASD / Flechas</b> mover · <b>Espacio</b> saltar / planear (M4+) · <b>E / Enter</b> tomar, colocar, girar prisma o runa · <b>1–4</b> familia</div>
+    <div class="touch-bar">
+      <button class="pad-btn" id="t-left">◀</button>
+      <button class="pad-btn" id="t-down">▼</button>
+      <button class="pad-btn" id="t-up">▲</button>
+      <button class="pad-btn" id="t-right">▶</button>
+      <button class="pad-btn action" id="t-act">ACCIÓN [E]</button>
+      <button class="pad-btn jump" id="t-jump">SALTO</button>
+    </div>
+  </footer>
+</div>
+
+<div id="victory-modal">
+  <div class="modal-card">
+    <div class="badge" style="display:inline-block;margin-bottom:8px;">¡MUNDO COMPLETADO!</div>
+    <h2 id="victory-title" style="margin:6px 0 10px;">¡Santuario alcanzado!</h2>
+    <p id="victory-summary" style="font-size:14px;line-height:1.5;opacity:0.9;"></p>
+    <div style="display:flex;gap:8px;justify-content:center;margin-top:12px;">
+      <button class="ui-btn" onclick="Graybox.loadWorld(Graybox.wid)">Repetir</button>
+      <button class="ui-btn active" onclick="Graybox.loadWorld(Math.min(6, Graybox.wid + 1))">Siguiente Mundo ▶</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const ALL_SPECS = {
+  "1": {
+    "id": 1,
+    "version": "7.0-redesign-w1",
+    "name": "Valle de los Números",
+    "king": "melchor",
+    "width": 5415,
+    "groundY": 252,
+    "deathY": 606,
+    "cameraBottom": 346,
+    "verticalTop": -340,
+    "regions": [
+      {
+        "id": "R1",
+        "name": "1 · Pradera del Despertar",
+        "x1": 0,
+        "x2": 800,
+        "emotion": "Curiosidad y primer salto",
+        "kishotenketsu": "Ki (Introducción)"
+      },
+      {
+        "id": "R2",
+        "name": "2 · Barranco de Papá",
+        "x1": 800,
+        "x2": 1465,
+        "emotion": "Confianza y cooperación",
+        "kishotenketsu": "Ki → Shō"
+      },
+      {
+        "id": "R3",
+        "name": "3 · Jardín de Paloma",
+        "x1": 1465,
+        "x2": 2235,
+        "emotion": "Exploración y olfato",
+        "kishotenketsu": "Shō (Desarrollo)"
+      },
+      {
+        "id": "R4",
+        "name": "4 · Gruta Sonora y Belcebú",
+        "x1": 2235,
+        "x2": 3010,
+        "emotion": "Sorpresa subterránea y géiser",
+        "kishotenketsu": "Ten (Giro)"
+      },
+      {
+        "id": "R5",
+        "name": "5 · Sendero Mágico de Adri",
+        "x1": 3010,
+        "x2": 3945,
+        "emotion": "Asombro en las alturas",
+        "kishotenketsu": "Ten → Ketsu"
+      },
+      {
+        "id": "R6",
+        "name": "6 · Gran Ascenso Real",
+        "x1": 3945,
+        "x2": 4910,
+        "emotion": "Dominio y fluidez",
+        "kishotenketsu": "Ketsu (Clímax)"
+      },
+      {
+        "id": "R7",
+        "name": "7 · Santuario de Melchor",
+        "x1": 4910,
+        "x2": 5415,
+        "emotion": "Celebración sin trabas",
+        "kishotenketsu": "Celebración"
+      }
+    ],
+    "platforms": [
+      {
+        "id": "pl_r1_ground",
+        "x": 0,
+        "y": 252,
+        "w": 800,
+        "h": 55,
+        "active": true
+      },
+      {
+        "id": "pl_r1_step1",
+        "x": 195,
+        "y": 210,
+        "w": 105,
+        "h": 18,
+        "active": true
+      },
+      {
+        "id": "pl_r1_step2",
+        "x": 335,
+        "y": 168,
+        "w": 140,
+        "h": 18,
+        "active": true
+      },
+      {
+        "id": "pl_r1_lookout",
+        "x": 350,
+        "y": 8,
+        "w": 160,
+        "h": 18,
+        "active": true
+      },
+      {
+        "id": "pl_r1_drop",
+        "x": 515,
+        "y": 168,
+        "w": 105,
+        "h": 18,
+        "active": true
+      },
+      {
+        "id": "pl_r1_arch",
+        "x": 730,
+        "y": -900,
+        "w": 48,
+        "h": 1074,
+        "active": true,
+        "solidBlock": true,
+        "stoneArch": true
+      },
+      {
+        "id": "pl_r2_west",
+        "x": 800,
+        "y": 252,
+        "w": 93,
+        "h": 55,
+        "active": true
+      },
+      {
+        "id": "br_plat_1",
+        "x": 965,
+        "y": 252,
+        "w": 500,
+        "h": 55,
+        "active": false
+      },
+      {
+        "id": "pl_r3_ground",
+        "x": 1465,
+        "y": 252,
+        "w": 535,
+        "h": 55,
+        "active": true
+      },
+      {
+        "id": "pl_r3_terrace1",
+        "x": 1580,
+        "y": 206,
+        "w": 105,
+        "h": 18,
+        "active": true
+      },
+      {
+        "id": "pl_r3_terrace2",
+        "x": 1715,
+        "y": 162,
+        "w": 135,
+        "h": 18,
+        "active": true
+      },
+      {
+        "id": "pl_r3_ped_step",
+        "x": 2000,
+        "y": 222,
+        "w": 90,
+        "h": 30,
+        "active": true,
+        "solidBlock": true
+      },
+      {
+        "id": "pl_r3_ped_top",
+        "x": 2090,
+        "y": 192,
+        "w": 145,
+        "h": 60,
+        "active": true,
+        "solidBlock": true
+      },
+      {
+        "id": "pl_r3_cliff_arch",
+        "x": 2199,
+        "y": -900,
+        "w": 48,
+        "h": 1014,
+        "active": true,
+        "solidBlock": true,
+        "stoneArch": true
+      },
+      {
+        "id": "pl_r4_leftwall",
+        "x": 2169,
+        "y": 252,
+        "w": 32,
+        "h": 195,
+        "active": true,
+        "solidBlock": true,
+        "stoneArch": true
+      },
+      {
+        "id": "pl_r4_step1",
+        "x": 2273,
+        "y": 244,
+        "w": 82,
+        "h": 20,
+        "active": true
+      },
+      {
+        "id": "pl_r4_step2",
+        "x": 2201,
+        "y": 298,
+        "w": 145,
+        "h": 20,
+        "active": true
+      },
+      {
+        "id": "pl_r4_floor",
+        "x": 2201,
+        "y": 392,
+        "w": 809,
+        "h": 55,
+        "active": true
+      },
+      {
+        "id": "pl_r4_ceiling",
+        "x": 2410,
+        "y": -900,
+        "w": 531,
+        "h": 1168,
+        "active": true,
+        "solidBlock": true,
+        "stoneArch": true,
+        "archTrimBottom": true
+      },
+      {
+        "id": "pl_r4_treasure",
+        "x": 2730,
+        "y": 346,
+        "w": 100,
+        "h": 18,
+        "active": true
+      },
+      {
+        "id": "pl_r4_endwall",
+        "x": 3010,
+        "y": 275,
+        "w": 36,
+        "h": 172,
+        "active": true,
+        "solidBlock": true,
+        "stoneArch": true
+      },
+      {
+        "id": "pl_r5_meadow",
+        "x": 2941,
+        "y": 220,
+        "w": 764,
+        "h": 55,
+        "active": true
+      },
+      {
+        "id": "pl_r5_arch",
+        "x": 3160,
+        "y": 174,
+        "w": 120,
+        "h": 18,
+        "active": true
+      },
+      {
+        "id": "intro_adri_1",
+        "x": 3350,
+        "y": 172,
+        "w": 105,
+        "h": 18,
+        "active": true,
+        "invisible": true
+      },
+      {
+        "id": "intro_adri_2",
+        "x": 3460,
+        "y": 124,
+        "w": 105,
+        "h": 18,
+        "active": true,
+        "invisible": true
+      },
+      {
+        "id": "intro_adri_3",
+        "x": 3350,
+        "y": 76,
+        "w": 105,
+        "h": 18,
+        "active": true,
+        "invisible": true
+      },
+      {
+        "id": "adri_number8",
+        "x": 3460,
+        "y": 30,
+        "w": 155,
+        "h": 18,
+        "active": true
+      },
+      {
+        "id": "pl_r5_star_cloud",
+        "x": 3650,
+        "y": 22,
+        "w": 100,
+        "h": 18,
+        "active": true
+      },
+      {
+        "id": "pl_r5_altar_plaza",
+        "x": 3705,
+        "y": 200,
+        "w": 240,
+        "h": 55,
+        "active": true,
+        "solidBlock": true
+      },
+      {
+        "id": "pl_r5_tower",
+        "x": 3909,
+        "y": -900,
+        "w": 48,
+        "h": 1022,
+        "active": true,
+        "solidBlock": true,
+        "stoneArch": true,
+        "archTrimBottom": true
+      },
+      {
+        "id": "pl_r6_walk",
+        "x": 3945,
+        "y": 200,
+        "w": 198,
+        "h": 55,
+        "active": true
+      },
+      {
+        "id": "pl_r6_over",
+        "x": 3987,
+        "y": 148,
+        "w": 95,
+        "h": 18,
+        "active": true
+      },
+      {
+        "id": "br_plat_2",
+        "x": 4215,
+        "y": 200,
+        "w": 500,
+        "h": 55,
+        "active": false
+      },
+      {
+        "id": "pl_r6_launch",
+        "x": 4751,
+        "y": 200,
+        "w": 114,
+        "h": 55,
+        "active": true
+      },
+      {
+        "id": "pl_r6_cloud_mid",
+        "x": 4775,
+        "y": 18,
+        "w": 215,
+        "h": 22,
+        "active": true
+      },
+      {
+        "id": "pl_r6_star4_ledge",
+        "x": 4440,
+        "y": -18,
+        "w": 300,
+        "h": 18,
+        "active": true
+      },
+      {
+        "id": "v4_sanctuary",
+        "x": 4910,
+        "y": -135,
+        "w": 505,
+        "h": 60,
+        "active": true
+      },
+      {
+        "id": "b1_wtower",
+        "x": 941,
+        "y": -900,
+        "w": 48,
+        "h": 1074,
+        "active": true,
+        "solidBlock": true,
+        "stoneArch": true,
+        "archTrimBottom": true
+      },
+      {
+        "id": "b1_lintel",
+        "x": 989,
+        "y": 138,
+        "w": 316,
+        "h": 36,
+        "active": true,
+        "solidBlock": true,
+        "stoneArch": true,
+        "archTrimBottom": true
+      },
+      {
+        "id": "b1_step",
+        "x": 1325,
+        "y": 196,
+        "w": 78,
+        "h": 18,
+        "active": true
+      },
+      {
+        "id": "b1_well_deck",
+        "x": 893,
+        "y": 252,
+        "w": 72,
+        "h": 16,
+        "active": true,
+        "woodDeck": true
+      },
+      {
+        "id": "b1_wcliff",
+        "x": 861,
+        "y": 307,
+        "w": 32,
+        "h": 204,
+        "active": true,
+        "solidBlock": true,
+        "stoneArch": true
+      },
+      {
+        "id": "b1_basin",
+        "x": 893,
+        "y": 456,
+        "w": 572,
+        "h": 55,
+        "active": true
+      },
+      {
+        "id": "b1_ecliff",
+        "x": 1465,
+        "y": 307,
+        "w": 36,
+        "h": 204,
+        "active": true,
+        "solidBlock": true,
+        "stoneArch": true
+      },
+      {
+        "id": "v4_build_wtower",
+        "x": 4191,
+        "y": -900,
+        "w": 48,
+        "h": 1022,
+        "active": true,
+        "solidBlock": true,
+        "stoneArch": true,
+        "archTrimBottom": true
+      },
+      {
+        "id": "v4_build_lintel",
+        "x": 4239,
+        "y": 86,
+        "w": 316,
+        "h": 36,
+        "active": true,
+        "solidBlock": true,
+        "stoneArch": true,
+        "archTrimBottom": true
+      },
+      {
+        "id": "v4_build_step",
+        "x": 4575,
+        "y": 144,
+        "w": 78,
+        "h": 18,
+        "active": true
+      },
+      {
+        "id": "v4_build_well_deck",
+        "x": 4143,
+        "y": 200,
+        "w": 72,
+        "h": 16,
+        "active": true,
+        "woodDeck": true
+      },
+      {
+        "id": "v4_build_wcliff",
+        "x": 4111,
+        "y": 255,
+        "w": 32,
+        "h": 204,
+        "active": true,
+        "solidBlock": true,
+        "stoneArch": true
+      },
+      {
+        "id": "v4_build_basin",
+        "x": 4143,
+        "y": 404,
+        "w": 572,
+        "h": 55,
+        "active": true
+      },
+      {
+        "id": "v4_build_ecliff",
+        "x": 4715,
+        "y": 235,
+        "w": 36,
+        "h": 224,
+        "active": true,
+        "solidBlock": true,
+        "stoneArch": true
+      }
+    ],
+    "ladders": [
+      {
+        "id": "ladder_r4_cave",
+        "x": 2310,
+        "y": 298,
+        "h": 94
+      }
+    ],
+    "bridges": [
+      {
+        "id": "b1",
+        "x": 965,
+        "y": 252,
+        "w": 500,
+        "h": 16,
+        "platformId": "br_plat_1",
+        "promptX": 923,
+        "promptY": 228,
+        "built": false
+      },
+      {
+        "id": "v4_build",
+        "x": 4215,
+        "y": 200,
+        "w": 500,
+        "h": 16,
+        "platformId": "br_plat_2",
+        "promptX": 4173,
+        "promptY": 176,
+        "built": false
+      }
+    ],
+    "springs": [
+      {
+        "id": "spring_r1",
+        "x": 432,
+        "y": 156,
+        "w": 26,
+        "h": 12,
+        "power": -595,
+        "targetPlatform": "pl_r1_lookout"
+      },
+      {
+        "id": "spring_r4_exit",
+        "x": 2963,
+        "y": 380,
+        "w": 26,
+        "h": 12,
+        "power": -655,
+        "targetPlatform": "pl_r5_meadow"
+      },
+      {
+        "id": "spring_r6_1",
+        "x": 4805,
+        "y": 188,
+        "w": 26,
+        "h": 12,
+        "power": -620,
+        "targetPlatform": "pl_r6_cloud_mid"
+      },
+      {
+        "id": "spring_r6_2",
+        "x": 4940,
+        "y": 6,
+        "w": 26,
+        "h": 12,
+        "power": -585,
+        "targetPlatform": "v4_sanctuary"
+      },
+      {
+        "id": "sp_b1_rescue",
+        "x": 911,
+        "y": 444,
+        "w": 26,
+        "h": 12,
+        "power": -648,
+        "targetPlatform": "b1_well_deck"
+      },
+      {
+        "id": "sp_v4_build_rescue",
+        "x": 4161,
+        "y": 392,
+        "w": 26,
+        "h": 12,
+        "power": -648,
+        "targetPlatform": "v4_build_well_deck"
+      }
+    ],
+    "gates": [
+      {
+        "id": "gate_r1",
+        "x": 740,
+        "y": 174,
+        "w": 28,
+        "h": 78,
+        "open": false
+      },
+      {
+        "id": "gate_r3",
+        "x": 2209,
+        "y": 114,
+        "w": 28,
+        "h": 78,
+        "open": false
+      },
+      {
+        "id": "gate_r4_crate",
+        "x": 2551,
+        "y": 268,
+        "w": 28,
+        "h": 124,
+        "open": false
+      },
+      {
+        "id": "gate_r4_belcebu",
+        "x": 2665,
+        "y": 268,
+        "w": 28,
+        "h": 124,
+        "open": false
+      },
+      {
+        "id": "gate_r4_shaft",
+        "x": 2907,
+        "y": 268,
+        "w": 28,
+        "h": 124,
+        "open": false
+      },
+      {
+        "id": "gate_r5",
+        "x": 3919,
+        "y": 122,
+        "w": 28,
+        "h": 78,
+        "open": false
+      }
+    ],
+    "crates": [
+      {
+        "id": "cr1",
+        "x": 2380,
+        "y": 366,
+        "w": 26,
+        "h": 26,
+        "label": "+",
+        "minX": 2265,
+        "maxX": 2520
+      }
+    ],
+    "plates": [
+      {
+        "id": "pl1",
+        "x": 2480,
+        "y": 386,
+        "w": 36,
+        "h": 8,
+        "opensGate": "gate_r4_crate"
+      }
+    ],
+    "buriedSpots": [
+      {
+        "id": "dig_n4",
+        "x": 1905,
+        "y": 242,
+        "spawnsItemId": "item_n4",
+        "dug": false
+      }
+    ],
+    "tunnels": [
+      {
+        "id": "intro_belcebu",
+        "x": 2615,
+        "y": 382,
+        "exitX": 2740,
+        "opensGate": "gate_r4_belcebu",
+        "completed": false
+      }
+    ],
+    "carryItems": [
+      {
+        "id": "item_n2",
+        "label": "2",
+        "color": "#42c985",
+        "x": 380,
+        "y": -14,
+        "buried": false
+      },
+      {
+        "id": "item_n4",
+        "label": "4",
+        "color": "#ffd24c",
+        "x": 1905,
+        "y": 228,
+        "buried": true
+      },
+      {
+        "id": "v4_relic",
+        "label": "6",
+        "color": "#63e6be",
+        "x": 2840,
+        "y": 370,
+        "buried": false
+      },
+      {
+        "id": "item_n8",
+        "label": "8",
+        "color": "#f0645a",
+        "x": 3520,
+        "y": 8,
+        "buried": false
+      }
+    ],
+    "altars": [
+      {
+        "id": "altar_n2",
+        "x": 625,
+        "y": 238,
+        "w": 38,
+        "h": 14,
+        "accepts": "item_n2",
+        "label": "1+1",
+        "hudSlot": 0,
+        "opensGate": "gate_r1"
+      },
+      {
+        "id": "altar_n4",
+        "x": 2133,
+        "y": 178,
+        "w": 38,
+        "h": 14,
+        "accepts": "item_n4",
+        "label": "2+2",
+        "hudSlot": 1,
+        "opensGate": "gate_r3"
+      },
+      {
+        "id": "v4_altar",
+        "x": 2875,
+        "y": 378,
+        "w": 38,
+        "h": 14,
+        "accepts": "v4_relic",
+        "label": "3+3",
+        "hudSlot": 3,
+        "opensGate": "gate_r4_shaft"
+      },
+      {
+        "id": "altar_n8",
+        "x": 3815,
+        "y": 186,
+        "w": 38,
+        "h": 14,
+        "accepts": "item_n8",
+        "label": "4+4",
+        "hudSlot": 2,
+        "opensGate": "gate_r5"
+      }
+    ],
+    "enemies": [
+      {
+        "id": "en_1",
+        "type": "patrol",
+        "x": 1700,
+        "y": 234,
+        "w": 26,
+        "h": 18,
+        "minX": 1655,
+        "maxX": 1755,
+        "vx": 36
+      },
+      {
+        "id": "en_2",
+        "type": "patrol",
+        "x": 3215,
+        "y": 202,
+        "w": 26,
+        "h": 18,
+        "minX": 3165,
+        "maxX": 3270,
+        "vx": -40
+      },
+      {
+        "id": "en_3",
+        "type": "patrol",
+        "x": 4040,
+        "y": 182,
+        "w": 26,
+        "h": 18,
+        "minX": 3995,
+        "maxX": 4085,
+        "vx": 42,
+        "baseY": 182
+      }
+    ],
+    "checkpoints": [
+      {
+        "id": "cp_1",
+        "x": 1515,
+        "y": 252
+      },
+      {
+        "id": "cp_2",
+        "x": 3050,
+        "y": 220
+      },
+      {
+        "id": "cp_3",
+        "x": 4990,
+        "y": -135
+      }
+    ],
+    "chest": {
+      "x": 2785,
+      "y": 320
+    },
+    "secretRoom": {
+      "x": 2245,
+      "y": 298,
+      "width": 950
+    },
+    "hearts": [
+      {
+        "id": "heart_1",
+        "x": 1074,
+        "y": 112
+      },
+      {
+        "id": "heart_2",
+        "x": 4032,
+        "y": 123
+      }
+    ],
+    "stars": [
+      {
+        "id": "star_1",
+        "x": 1783,
+        "y": 136
+      },
+      {
+        "id": "star_2",
+        "x": 2749,
+        "y": 320
+      },
+      {
+        "id": "star_3",
+        "x": 3700,
+        "y": -4
+      },
+      {
+        "id": "star_4",
+        "x": 4495,
+        "y": -44
+      }
+    ],
+    "coins": [
+      {
+        "id": "c01",
+        "x": 135,
+        "y": 226
+      },
+      {
+        "id": "c02",
+        "x": 170,
+        "y": 206
+      },
+      {
+        "id": "c03",
+        "x": 245,
+        "y": 184
+      },
+      {
+        "id": "c04",
+        "x": 315,
+        "y": 158
+      },
+      {
+        "id": "c05",
+        "x": 365,
+        "y": 142
+      },
+      {
+        "id": "c06",
+        "x": 445,
+        "y": 110
+      },
+      {
+        "id": "c07",
+        "x": 445,
+        "y": 66
+      },
+      {
+        "id": "c08",
+        "x": 448,
+        "y": -18
+      },
+      {
+        "id": "c09",
+        "x": 543,
+        "y": 114
+      },
+      {
+        "id": "c10",
+        "x": 588,
+        "y": 204
+      },
+      {
+        "id": "c11",
+        "x": 995,
+        "y": 222
+      },
+      {
+        "id": "c12",
+        "x": 1065,
+        "y": 204
+      },
+      {
+        "id": "c13",
+        "x": 1135,
+        "y": 204
+      },
+      {
+        "id": "c14",
+        "x": 1205,
+        "y": 222
+      },
+      {
+        "id": "c15",
+        "x": 1630,
+        "y": 180
+      },
+      {
+        "id": "c16",
+        "x": 1695,
+        "y": 150
+      },
+      {
+        "id": "c17",
+        "x": 1747,
+        "y": 136
+      },
+      {
+        "id": "c18",
+        "x": 2040,
+        "y": 196
+      },
+      {
+        "id": "c19",
+        "x": 2280,
+        "y": 218
+      },
+      {
+        "id": "c20",
+        "x": 2279,
+        "y": 338
+      },
+      {
+        "id": "c21",
+        "x": 2430,
+        "y": 366
+      },
+      {
+        "id": "c22",
+        "x": 2976,
+        "y": 330
+      },
+      {
+        "id": "c23",
+        "x": 2979,
+        "y": 194
+      },
+      {
+        "id": "c24",
+        "x": 2979,
+        "y": 166
+      },
+      {
+        "id": "c25",
+        "x": 3193,
+        "y": 148
+      },
+      {
+        "id": "c26",
+        "x": 3245,
+        "y": 148
+      },
+      {
+        "id": "c27",
+        "x": 3400,
+        "y": 149
+      },
+      {
+        "id": "c28",
+        "x": 3508,
+        "y": 98
+      },
+      {
+        "id": "c29",
+        "x": 3398,
+        "y": 50
+      },
+      {
+        "id": "c30",
+        "x": 3679,
+        "y": 166
+      },
+      {
+        "id": "c31",
+        "x": 4250,
+        "y": 150
+      },
+      {
+        "id": "c32",
+        "x": 4343,
+        "y": 146
+      },
+      {
+        "id": "c33",
+        "x": 4430,
+        "y": 150
+      },
+      {
+        "id": "c34",
+        "x": 4818,
+        "y": 115
+      },
+      {
+        "id": "c35",
+        "x": 4818,
+        "y": 62
+      },
+      {
+        "id": "c36",
+        "x": 4953,
+        "y": -45
+      },
+      {
+        "id": "c37",
+        "x": 4948,
+        "y": -161
+      },
+      {
+        "id": "c38",
+        "x": 5085,
+        "y": -161
+      },
+      {
+        "id": "c39",
+        "x": 5130,
+        "y": -175
+      },
+      {
+        "id": "c40",
+        "x": 5168,
+        "y": -161
+      },
+      {
+        "id": "c_b1_step",
+        "x": 1364,
+        "y": 170
+      },
+      {
+        "id": "c_b1_t1",
+        "x": 1154,
+        "y": 112
+      },
+      {
+        "id": "c_b1_t2",
+        "x": 1229,
+        "y": 112
+      },
+      {
+        "id": "c_v4_build_step",
+        "x": 4614,
+        "y": 118
+      },
+      {
+        "id": "c_v4_build_t1",
+        "x": 4318,
+        "y": 60
+      },
+      {
+        "id": "c_v4_build_t2",
+        "x": 4403,
+        "y": 48
+      },
+      {
+        "id": "c_v4_build_t3",
+        "x": 4485,
+        "y": 60
+      }
+    ],
+    "signs": [
+      {
+        "x": 105,
+        "y": 252,
+        "text": "¡Salta por los escalones siguiendo las monedas!"
+      },
+      {
+        "x": 855,
+        "y": 252,
+        "text": "El río es muy ancho. ¡Papá puede construir un puente!"
+      },
+      {
+        "x": 1870,
+        "y": 252,
+        "text": "¿Ves destellos dorados en la tierra? ¡Llama a Paloma!"
+      },
+      {
+        "x": 2355,
+        "y": 392,
+        "text": "Empuja la caja [+] hasta la placa dorada."
+      },
+      {
+        "x": 3315,
+        "y": 220,
+        "text": "El [8] brilla en lo alto. ¡Adri revelará los escalones!"
+      },
+      {
+        "x": 4755,
+        "y": 200,
+        "text": "¡Salta en los trampolines hacia el Santuario de Melchor!"
+      }
+    ],
+    "kingNPC": {
+      "king": "melchor",
+      "x": 5210,
+      "y": -173
+    },
+    "portal": {
+      "x": 5300,
+      "y": -211,
+      "w": 54,
+      "h": 76,
+      "requiredFlags": [
+        "altar_n2",
+        "altar_n4",
+        "v4_altar",
+        "altar_n8",
+        "b1",
+        "v4_build"
+      ]
+    }
+  },
+  "2": {
+    "id": 2,
+    "version": "7.0-redesign-w2",
+    "name": "Bosque de las Sumas",
+    "king": "gaspar",
+    "width": 5220,
+    "groundY": 252,
+    "deathY": 606,
+    "cameraBottom": 346,
+    "verticalTop": -320,
+    "regions": [
+      {
+        "id": "W2_R1",
+        "name": "1 · Claro del Arroyo",
+        "x1": 0,
+        "x2": 1300,
+        "kishotenketsu": "Ki · Tronco hueco y Puente 1 de Papá",
+        "tint": "rgba(44, 143, 123, 0.07)"
+      },
+      {
+        "id": "W2_R2",
+        "name": "2 · Bifurcación Copa y Raíces",
+        "x1": 1300,
+        "x2": 3040,
+        "kishotenketsu": "Shō/Ten · Dos rutas vivas interconectadas",
+        "tint": "rgba(86, 189, 141, 0.06)"
+      },
+      {
+        "id": "W2_R3",
+        "name": "3 · Gran Tronco de Unión",
+        "x1": 3040,
+        "x2": 4580,
+        "kishotenketsu": "Ketsu · Puente 2 + Hongos elásticos + 6+3",
+        "tint": "rgba(255, 210, 76, 0.06)"
+      },
+      {
+        "id": "W2_R4",
+        "name": "4 · Santuario de Gaspar",
+        "x1": 4580,
+        "x2": 5220,
+        "kishotenketsu": "Celebración · Encuentro con el Rey Gaspar",
+        "tint": "rgba(99, 230, 190, 0.08)"
+      }
+    ],
+    "platforms": [
+      {
+        "id": "w2_start",
+        "x": 0,
+        "y": 252,
+        "w": 648,
+        "h": 55,
+        "active": true
+      },
+      {
+        "id": "w2_log_arch",
+        "x": 280,
+        "y": 202,
+        "w": 95,
+        "h": 18,
+        "active": true
+      },
+      {
+        "id": "w2_step_pre_br",
+        "x": 435,
+        "y": 212,
+        "w": 115,
+        "h": 18,
+        "active": true
+      },
+      {
+        "id": "br_plat_w2_1",
+        "x": 720,
+        "y": 252,
+        "w": 500,
+        "h": 55,
+        "active": false
+      },
+      {
+        "id": "w2_fork_ground",
+        "x": 1220,
+        "y": 252,
+        "w": 1780,
+        "h": 28,
+        "active": true,
+        "hasCaveBelow": true
+      },
+      {
+        "id": "w2_canopy_ped",
+        "x": 1305,
+        "y": 198,
+        "w": 145,
+        "h": 18,
+        "active": true
+      },
+      {
+        "id": "w2_canopy_1",
+        "x": 1350,
+        "y": 92,
+        "w": 190,
+        "h": 18,
+        "active": true
+      },
+      {
+        "id": "w2_canopy_2",
+        "x": 1560,
+        "y": 64,
+        "w": 165,
+        "h": 18,
+        "active": true
+      },
+      {
+        "id": "w2_canopy_star1",
+        "x": 1455,
+        "y": 24,
+        "w": 100,
+        "h": 18,
+        "active": true
+      },
+      {
+        "id": "w2_canopy_move",
+        "x": 1775,
+        "y": 64,
+        "w": 130,
+        "h": 18,
+        "active": true,
+        "moving": true,
+        "baseX": 1775,
+        "range": 24,
+        "speed": 1.4
+      },
+      {
+        "id": "w2_canopy_3",
+        "x": 1930,
+        "y": 64,
+        "w": 240,
+        "h": 18,
+        "active": true
+      },
+      {
+        "id": "w2_adri_1",
+        "x": 2190,
+        "y": 16,
+        "w": 105,
+        "h": 18,
+        "active": true,
+        "invisible": true
+      },
+      {
+        "id": "w2_adri_2",
+        "x": 2300,
+        "y": -32,
+        "w": 105,
+        "h": 18,
+        "active": true,
+        "invisible": true
+      },
+      {
+        "id": "w2_canopy_sun",
+        "x": 2415,
+        "y": -116,
+        "w": 165,
+        "h": 18,
+        "active": true
+      },
+      {
+        "id": "w2_canopy_heart1",
+        "x": 2615,
+        "y": -132,
+        "w": 90,
+        "h": 18,
+        "active": true
+      },
+      {
+        "id": "w2_canopy_altar",
+        "x": 2610,
+        "y": 112,
+        "w": 250,
+        "h": 22,
+        "active": true
+      },
+      {
+        "id": "w2_roots_leftwall",
+        "x": 1430,
+        "y": 280,
+        "w": 28,
+        "h": 151,
+        "active": true,
+        "solidBlock": true,
+        "stoneArch": true
+      },
+      {
+        "id": "w2_roots_floor",
+        "x": 1458,
+        "y": 376,
+        "w": 1490,
+        "h": 55,
+        "active": true
+      },
+      {
+        "id": "w2_roots_niche",
+        "x": 1680,
+        "y": 332,
+        "w": 120,
+        "h": 18,
+        "active": true
+      },
+      {
+        "id": "w2_roots_treasure",
+        "x": 2600,
+        "y": 332,
+        "w": 110,
+        "h": 18,
+        "active": true
+      },
+      {
+        "id": "w2_roots_endwall",
+        "x": 2948,
+        "y": 280,
+        "w": 34,
+        "h": 151,
+        "active": true,
+        "solidBlock": true,
+        "stoneArch": true
+      },
+      {
+        "id": "w2_union_tower",
+        "x": 2998,
+        "y": -900,
+        "w": 124,
+        "h": 1016,
+        "active": true,
+        "solidBlock": true,
+        "stoneArch": true,
+        "archTrimBottom": true
+      },
+      {
+        "id": "w2_union_plaza",
+        "x": 3000,
+        "y": 252,
+        "w": 408,
+        "h": 55,
+        "active": true
+      },
+      {
+        "id": "w2_arch_mid",
+        "x": 3150,
+        "y": 206,
+        "w": 115,
+        "h": 18,
+        "active": true
+      },
+      {
+        "id": "br_plat_w2_2",
+        "x": 3480,
+        "y": 252,
+        "w": 500,
+        "h": 55,
+        "active": false
+      },
+      {
+        "id": "w2_grove_east",
+        "x": 3980,
+        "y": 252,
+        "w": 524,
+        "h": 55,
+        "active": true
+      },
+      {
+        "id": "w2_shroom_ledge",
+        "x": 4025,
+        "y": 74,
+        "w": 160,
+        "h": 18,
+        "active": true
+      },
+      {
+        "id": "w2_heart2_ledge",
+        "x": 4220,
+        "y": 36,
+        "w": 105,
+        "h": 18,
+        "active": true
+      },
+      {
+        "id": "w2_final_tower",
+        "x": 4456,
+        "y": -900,
+        "w": 48,
+        "h": 1074,
+        "active": true,
+        "solidBlock": true,
+        "stoneArch": true,
+        "archTrimBottom": true
+      },
+      {
+        "id": "w2_launch_pad",
+        "x": 4504,
+        "y": 252,
+        "w": 150,
+        "h": 55,
+        "active": true
+      },
+      {
+        "id": "w2_star4_branch",
+        "x": 4655,
+        "y": 34,
+        "w": 110,
+        "h": 18,
+        "active": true
+      },
+      {
+        "id": "v4_sanctuary",
+        "x": 4570,
+        "y": 88,
+        "w": 610,
+        "h": 60,
+        "active": true
+      },
+      {
+        "id": "b_w2_1_wtower",
+        "x": 696,
+        "y": -900,
+        "w": 48,
+        "h": 1074,
+        "active": true,
+        "solidBlock": true,
+        "stoneArch": true,
+        "archTrimBottom": true
+      },
+      {
+        "id": "b_w2_1_lintel",
+        "x": 744,
+        "y": 138,
+        "w": 316,
+        "h": 36,
+        "active": true,
+        "solidBlock": true,
+        "stoneArch": true,
+        "archTrimBottom": true
+      },
+      {
+        "id": "b_w2_1_step",
+        "x": 1080,
+        "y": 196,
+        "w": 78,
+        "h": 18,
+        "active": true
+      },
+      {
+        "id": "b_w2_1_well_deck",
+        "x": 648,
+        "y": 252,
+        "w": 72,
+        "h": 16,
+        "active": true,
+        "woodDeck": true
+      },
+      {
+        "id": "b_w2_1_wcliff",
+        "x": 616,
+        "y": 307,
+        "w": 32,
+        "h": 204,
+        "active": true,
+        "solidBlock": true,
+        "stoneArch": true
+      },
+      {
+        "id": "b_w2_1_basin",
+        "x": 648,
+        "y": 456,
+        "w": 572,
+        "h": 55,
+        "active": true
+      },
+      {
+        "id": "b_w2_1_ecliff",
+        "x": 1220,
+        "y": 307,
+        "w": 36,
+        "h": 204,
+        "active": true,
+        "solidBlock": true,
+        "stoneArch": true
+      },
+      {
+        "id": "w2_adri_3",
+        "x": 2190,
+        "y": -76,
+        "w": 105,
+        "h": 18,
+        "active": true,
+        "invisible": true
+      },
+      {
+        "id": "v4_build_wtower",
+        "x": 3456,
+        "y": -900,
+        "w": 48,
+        "h": 1074,
+        "active": true,
+        "solidBlock": true,
+        "stoneArch": true,
+        "archTrimBottom": true
+      },
+      {
+        "id": "v4_build_lintel",
+        "x": 3504,
+        "y": 138,
+        "w": 316,
+        "h": 36,
+        "active": true,
+        "solidBlock": true,
+        "stoneArch": true,
+        "archTrimBottom": true
+      },
+      {
+        "id": "v4_build_step",
+        "x": 3840,
+        "y": 196,
+        "w": 78,
+        "h": 18,
+        "active": true
+      },
+      {
+        "id": "v4_build_well_deck",
+        "x": 3408,
+        "y": 252,
+        "w": 72,
+        "h": 16,
+        "active": true,
+        "woodDeck": true
+      },
+      {
+        "id": "v4_build_wcliff",
+        "x": 3376,
+        "y": 307,
+        "w": 32,
+        "h": 204,
+        "active": true,
+        "solidBlock": true,
+        "stoneArch": true
+      },
+      {
+        "id": "v4_build_basin",
+        "x": 3408,
+        "y": 456,
+        "w": 572,
+        "h": 55,
+        "active": true
+      },
+      {
+        "id": "v4_build_ecliff",
+        "x": 3980,
+        "y": 307,
+        "w": 36,
+        "h": 204,
+        "active": true,
+        "solidBlock": true,
+        "stoneArch": true
+      }
+    ],
+    "ladders": [
+      {
+        "id": "w2_lad_roots",
+        "x": 1485,
+        "y": 252,
+        "h": 124
+      }
+    ],
+    "bridges": [
+      {
+        "id": "b_w2_1",
+        "x": 720,
+        "y": 252,
+        "w": 500,
+        "h": 16,
+        "platformId": "br_plat_w2_1",
+        "promptX": 678,
+        "promptY": 228,
+        "built": false
+      },
+      {
+        "id": "v4_build",
+        "x": 3480,
+        "y": 252,
+        "w": 500,
+        "h": 16,
+        "platformId": "br_plat_w2_2",
+        "promptX": 3438,
+        "promptY": 228,
+        "built": false
+      }
+    ],
+    "springs": [
+      {
+        "id": "sp_w2_canopy",
+        "x": 1405,
+        "y": 186,
+        "w": 26,
+        "h": 12,
+        "power": -520,
+        "targetPlatform": "w2_canopy_1"
+      },
+      {
+        "id": "sp_w2_roots_exit",
+        "x": 2888,
+        "y": 364,
+        "w": 26,
+        "h": 12,
+        "power": -560,
+        "targetPlatform": "w2_fork_ground"
+      },
+      {
+        "id": "sp_w2_gem",
+        "x": 4085,
+        "y": 240,
+        "w": 26,
+        "h": 12,
+        "power": -615,
+        "targetPlatform": "w2_shroom_ledge"
+      },
+      {
+        "id": "sp_w2_sanctuary",
+        "x": 4595,
+        "y": 240,
+        "w": 26,
+        "h": 12,
+        "power": -605,
+        "targetPlatform": "v4_sanctuary"
+      },
+      {
+        "id": "sp_b_w2_1_rescue",
+        "x": 666,
+        "y": 444,
+        "w": 26,
+        "h": 12,
+        "power": -648,
+        "targetPlatform": "b_w2_1_well_deck"
+      },
+      {
+        "id": "sp_v4_build_rescue",
+        "x": 3426,
+        "y": 444,
+        "w": 26,
+        "h": 12,
+        "power": -648,
+        "targetPlatform": "v4_build_well_deck"
+      }
+    ],
+    "gates": [
+      {
+        "id": "gate_w2_belcebu",
+        "x": 2529,
+        "y": 280,
+        "w": 28,
+        "h": 96,
+        "open": false
+      },
+      {
+        "id": "gate_w2_sun",
+        "x": 3010,
+        "y": 116,
+        "w": 28,
+        "h": 136,
+        "open": false
+      },
+      {
+        "id": "gate_w2_key",
+        "x": 3046,
+        "y": 116,
+        "w": 28,
+        "h": 136,
+        "open": false
+      },
+      {
+        "id": "gate_w2_relic",
+        "x": 3082,
+        "y": 116,
+        "w": 28,
+        "h": 136,
+        "open": false
+      },
+      {
+        "id": "gate_w2_final",
+        "x": 4466,
+        "y": 174,
+        "w": 28,
+        "h": 78,
+        "open": false
+      }
+    ],
+    "crates": [],
+    "plates": [],
+    "buriedSpots": [
+      {
+        "id": "dig_key",
+        "x": 1880,
+        "y": 242,
+        "spawnsItemId": "item_key",
+        "dug": false
+      }
+    ],
+    "tunnels": [
+      {
+        "id": "tun_w2_roots",
+        "x": 2475,
+        "y": 366,
+        "exitX": 2585,
+        "opensGate": "gate_w2_belcebu",
+        "completed": false
+      }
+    ],
+    "carryItems": [
+      {
+        "id": "item_sun",
+        "label": "5",
+        "color": "#ffd24c",
+        "x": 2475,
+        "y": -138,
+        "buried": false
+      },
+      {
+        "id": "item_key",
+        "label": "7",
+        "color": "#63e6be",
+        "x": 1880,
+        "y": 228,
+        "buried": true
+      },
+      {
+        "id": "v4_relic",
+        "label": "8",
+        "color": "#c084fc",
+        "x": 2735,
+        "y": 354,
+        "buried": false
+      },
+      {
+        "id": "item_gem",
+        "label": "9",
+        "color": "#60a5fa",
+        "x": 4125,
+        "y": 52,
+        "buried": false
+      }
+    ],
+    "altars": [
+      {
+        "id": "altar_sun",
+        "x": 2715,
+        "y": 98,
+        "w": 38,
+        "h": 14,
+        "accepts": "item_sun",
+        "label": "2+3",
+        "hudSlot": 0,
+        "opensGate": "gate_w2_sun"
+      },
+      {
+        "id": "altar_key",
+        "x": 2085,
+        "y": 238,
+        "w": 38,
+        "h": 14,
+        "accepts": "item_key",
+        "label": "4+3",
+        "hudSlot": 1,
+        "opensGate": "gate_w2_key"
+      },
+      {
+        "id": "v4_altar",
+        "x": 2805,
+        "y": 362,
+        "w": 38,
+        "h": 14,
+        "accepts": "v4_relic",
+        "label": "3+5",
+        "hudSlot": 3,
+        "opensGate": "gate_w2_relic"
+      },
+      {
+        "id": "altar_gem",
+        "x": 4370,
+        "y": 238,
+        "w": 38,
+        "h": 14,
+        "accepts": "item_gem",
+        "label": "6+3",
+        "hudSlot": 2,
+        "opensGate": "gate_w2_final"
+      }
+    ],
+    "mirrors": [],
+    "memoryGroup": null,
+    "enemies": [
+      {
+        "id": "w2_en1",
+        "type": "patrol",
+        "x": 560,
+        "y": 234,
+        "w": 26,
+        "h": 18,
+        "minX": 505,
+        "maxX": 610,
+        "vx": 40
+      },
+      {
+        "id": "w2_en2",
+        "type": "chaser",
+        "x": 1700,
+        "y": 234,
+        "w": 26,
+        "h": 18,
+        "minX": 1610,
+        "maxX": 1770,
+        "vx": 54
+      },
+      {
+        "id": "w2_en3",
+        "type": "flyer",
+        "x": 2050,
+        "y": 22,
+        "w": 26,
+        "h": 18,
+        "minX": 1990,
+        "maxX": 2125,
+        "vx": 42
+      },
+      {
+        "id": "w2_en4",
+        "type": "patrol",
+        "x": 2080,
+        "y": 358,
+        "w": 26,
+        "h": 18,
+        "minX": 2000,
+        "maxX": 2180,
+        "vx": -42
+      },
+      {
+        "id": "w2_en5",
+        "type": "chaser",
+        "x": 3285,
+        "y": 234,
+        "w": 26,
+        "h": 18,
+        "minX": 3210,
+        "maxX": 3350,
+        "vx": 56
+      }
+    ],
+    "checkpoints": [
+      {
+        "id": "w2_cp1",
+        "x": 1255,
+        "y": 252
+      },
+      {
+        "id": "w2_cp2",
+        "x": 3115,
+        "y": 252
+      },
+      {
+        "id": "w2_cp3",
+        "x": 4670,
+        "y": 88
+      }
+    ],
+    "chest": {
+      "x": 2660,
+      "y": 306
+    },
+    "secretRoom": {
+      "x": 1735,
+      "y": 332,
+      "width": 950
+    },
+    "hearts": [
+      {
+        "id": "w2_h1",
+        "x": 2660,
+        "y": -157
+      },
+      {
+        "id": "w2_h2",
+        "x": 4270,
+        "y": 11
+      }
+    ],
+    "stars": [
+      {
+        "id": "w2_s1",
+        "x": 1505,
+        "y": -2
+      },
+      {
+        "id": "w2_s2",
+        "x": 2622,
+        "y": 306
+      },
+      {
+        "id": "w2_s3",
+        "x": 3599,
+        "y": 112
+      },
+      {
+        "id": "w2_s4",
+        "x": 4710,
+        "y": 8
+      }
+    ],
+    "coins": [
+      {
+        "x": 150,
+        "y": 226
+      },
+      {
+        "x": 235,
+        "y": 196
+      },
+      {
+        "x": 325,
+        "y": 176
+      },
+      {
+        "x": 485,
+        "y": 186
+      },
+      {
+        "x": 820,
+        "y": 220
+      },
+      {
+        "x": 900,
+        "y": 202
+      },
+      {
+        "x": 980,
+        "y": 220
+      },
+      {
+        "x": 1383,
+        "y": 172
+      },
+      {
+        "x": 1388,
+        "y": 135
+      },
+      {
+        "x": 1640,
+        "y": 38
+      },
+      {
+        "x": 1820,
+        "y": 36
+      },
+      {
+        "x": 2240,
+        "y": -6
+      },
+      {
+        "x": 2348,
+        "y": -58
+      },
+      {
+        "x": 1590,
+        "y": 350
+      },
+      {
+        "x": 1940,
+        "y": 350
+      },
+      {
+        "x": 2400,
+        "y": 350
+      },
+      {
+        "x": 2901,
+        "y": 310
+      },
+      {
+        "x": 3285,
+        "y": 180
+      },
+      {
+        "x": 3580,
+        "y": 220
+      },
+      {
+        "x": 3660,
+        "y": 204
+      },
+      {
+        "x": 3740,
+        "y": 220
+      },
+      {
+        "x": 4098,
+        "y": 185
+      },
+      {
+        "x": 4098,
+        "y": 135
+      },
+      {
+        "x": 4608,
+        "y": 185
+      },
+      {
+        "x": 4608,
+        "y": 62
+      },
+      {
+        "x": 4840,
+        "y": 62
+      },
+      {
+        "x": 4900,
+        "y": 48
+      },
+      {
+        "x": 4938,
+        "y": 62
+      },
+      {
+        "id": "c_b_w2_1_step",
+        "x": 1119,
+        "y": 170
+      },
+      {
+        "id": "c_b_w2_1_t1",
+        "x": 823,
+        "y": 112
+      },
+      {
+        "id": "c_b_w2_1_t2",
+        "x": 908,
+        "y": 100
+      },
+      {
+        "id": "c_b_w2_1_t3",
+        "x": 990,
+        "y": 112
+      },
+      {
+        "id": "c_v4_build_step",
+        "x": 3879,
+        "y": 170
+      },
+      {
+        "id": "c_w2b2_t1",
+        "x": 3679,
+        "y": 112
+      },
+      {
+        "id": "c_w2b2_t2",
+        "x": 3749,
+        "y": 112
+      }
+    ],
+    "signs": [
+      {
+        "x": 110,
+        "y": 252,
+        "text": "Explora las Copas (arriba) y las Raíces (abajo) para abrir el Gran Tronco."
+      },
+      {
+        "x": 1305,
+        "y": 252,
+        "text": "Bifurcación del Bosque: sube en el hongo elástico o baja a las raíces."
+      },
+      {
+        "x": 2955,
+        "y": 252,
+        "text": "Las 3 sumas del bosque abren juntas el Gran Tronco Central."
+      }
+    ],
+    "kingNPC": {
+      "king": "gaspar",
+      "x": 4980,
+      "y": 50
+    },
+    "portal": {
+      "x": 5075,
+      "y": 12,
+      "w": 54,
+      "h": 76,
+      "requiredFlags": [
+        "altar_sun",
+        "altar_key",
+        "v4_altar",
+        "altar_gem",
+        "b_w2_1",
+        "v4_build"
+      ]
+    }
+  },
+  "3": {
+    "id": 3,
+    "version": "7.0-redesign-w3",
+    "name": "Laberinto de Enigmas",
+    "king": "baltasar",
+    "width": 5140,
+    "groundY": 252,
+    "deathY": 606,
+    "cameraBottom": 346,
+    "verticalTop": -320,
+    "regions": [
+      {
+        "id": "W3_R1",
+        "name": "1 · Atrio de las Ruinas",
+        "x1": 0,
+        "x2": 1200,
+        "kishotenketsu": "Ki · Escalones rúnicos y Puente 1",
+        "tint": "rgba(107, 56, 168, 0.08)"
+      },
+      {
+        "id": "W3_R2",
+        "name": "2 · Plaza Central y 3 Cámaras",
+        "x1": 1200,
+        "x2": 3300,
+        "kishotenketsu": "Shō/Ten · Hub libre: Cámara A, B y C en cualquier orden",
+        "tint": "rgba(158, 91, 212, 0.07)"
+      },
+      {
+        "id": "W3_R3",
+        "name": "3 · Puente Astral",
+        "x1": 3300,
+        "x2": 4520,
+        "kishotenketsu": "Ketsu · Puente 2 + Rebote estelar",
+        "tint": "rgba(77, 171, 247, 0.07)"
+      },
+      {
+        "id": "W3_R4",
+        "name": "4 · Santuario de Baltasar",
+        "x1": 4520,
+        "x2": 5140,
+        "kishotenketsu": "Celebración · Encuentro con Baltasar",
+        "tint": "rgba(255, 210, 76, 0.08)"
+      }
+    ],
+    "platforms": [
+      {
+        "id": "w3_start",
+        "x": 0,
+        "y": 252,
+        "w": 568,
+        "h": 55,
+        "active": true
+      },
+      {
+        "id": "w3_ruin_step1",
+        "x": 220,
+        "y": 208,
+        "w": 110,
+        "h": 18,
+        "active": true
+      },
+      {
+        "id": "w3_ruin_step2",
+        "x": 355,
+        "y": 164,
+        "w": 120,
+        "h": 18,
+        "active": true
+      },
+      {
+        "id": "br_plat_w3_1",
+        "x": 640,
+        "y": 252,
+        "w": 500,
+        "h": 55,
+        "active": false
+      },
+      {
+        "id": "w3_plaza_hub",
+        "x": 1140,
+        "y": 252,
+        "w": 2160,
+        "h": 28,
+        "active": true,
+        "hasCaveBelow": true
+      },
+      {
+        "id": "w3_camA_ped",
+        "x": 1295,
+        "y": 198,
+        "w": 145,
+        "h": 18,
+        "active": true
+      },
+      {
+        "id": "w3_camA_entry",
+        "x": 1340,
+        "y": 88,
+        "w": 165,
+        "h": 18,
+        "active": true
+      },
+      {
+        "id": "w3_adri_1",
+        "x": 1490,
+        "y": 38,
+        "w": 105,
+        "h": 18,
+        "active": true,
+        "invisible": true
+      },
+      {
+        "id": "w3_adri_2",
+        "x": 1605,
+        "y": -12,
+        "w": 105,
+        "h": 18,
+        "active": true,
+        "invisible": true
+      },
+      {
+        "id": "w3_camA_runes",
+        "x": 1615,
+        "y": -112,
+        "w": 560,
+        "h": 22,
+        "active": true
+      },
+      {
+        "id": "w3_camA_star1",
+        "x": 2205,
+        "y": -148,
+        "w": 105,
+        "h": 18,
+        "active": true
+      },
+      {
+        "id": "w3_camB_leftwall",
+        "x": 1512,
+        "y": 280,
+        "w": 28,
+        "h": 159,
+        "active": true,
+        "solidBlock": true,
+        "stoneArch": true
+      },
+      {
+        "id": "w3_camB_floor",
+        "x": 1540,
+        "y": 384,
+        "w": 1060,
+        "h": 55,
+        "active": true
+      },
+      {
+        "id": "w3_camB_secret",
+        "x": 1645,
+        "y": 338,
+        "w": 115,
+        "h": 18,
+        "active": true
+      },
+      {
+        "id": "w3_camB_chest",
+        "x": 2255,
+        "y": 338,
+        "w": 105,
+        "h": 18,
+        "active": true
+      },
+      {
+        "id": "w3_camB_endwall",
+        "x": 2600,
+        "y": 280,
+        "w": 32,
+        "h": 159,
+        "active": true,
+        "solidBlock": true,
+        "stoneArch": true
+      },
+      {
+        "id": "w3_camC_arch",
+        "x": 2700,
+        "y": 204,
+        "w": 125,
+        "h": 18,
+        "active": true
+      },
+      {
+        "id": "w3_camC_high",
+        "x": 2860,
+        "y": 160,
+        "w": 130,
+        "h": 18,
+        "active": true
+      },
+      {
+        "id": "w3_hub_tower",
+        "x": 3220,
+        "y": -900,
+        "w": 124,
+        "h": 1016,
+        "active": true,
+        "solidBlock": true,
+        "stoneArch": true,
+        "archTrimBottom": true
+      },
+      {
+        "id": "w3_east_plaza",
+        "x": 3300,
+        "y": 252,
+        "w": 268,
+        "h": 55,
+        "active": true
+      },
+      {
+        "id": "br_plat_w3_2",
+        "x": 3640,
+        "y": 252,
+        "w": 500,
+        "h": 55,
+        "active": false
+      },
+      {
+        "id": "w3_ascent_base",
+        "x": 4140,
+        "y": 252,
+        "w": 340,
+        "h": 55,
+        "active": true
+      },
+      {
+        "id": "w3_cloud_mid",
+        "x": 4395,
+        "y": 78,
+        "w": 175,
+        "h": 20,
+        "active": true
+      },
+      {
+        "id": "w3_star4_ledge",
+        "x": 4385,
+        "y": -45,
+        "w": 105,
+        "h": 18,
+        "active": true
+      },
+      {
+        "id": "v4_sanctuary",
+        "x": 4510,
+        "y": -85,
+        "w": 590,
+        "h": 60,
+        "active": true
+      },
+      {
+        "id": "b_w3_1_wtower",
+        "x": 616,
+        "y": -900,
+        "w": 48,
+        "h": 1074,
+        "active": true,
+        "solidBlock": true,
+        "stoneArch": true,
+        "archTrimBottom": true
+      },
+      {
+        "id": "b_w3_1_lintel",
+        "x": 664,
+        "y": 138,
+        "w": 316,
+        "h": 36,
+        "active": true,
+        "solidBlock": true,
+        "stoneArch": true,
+        "archTrimBottom": true
+      },
+      {
+        "id": "b_w3_1_step",
+        "x": 1000,
+        "y": 196,
+        "w": 78,
+        "h": 18,
+        "active": true
+      },
+      {
+        "id": "b_w3_1_well_deck",
+        "x": 568,
+        "y": 252,
+        "w": 72,
+        "h": 16,
+        "active": true,
+        "woodDeck": true
+      },
+      {
+        "id": "b_w3_1_wcliff",
+        "x": 536,
+        "y": 307,
+        "w": 32,
+        "h": 204,
+        "active": true,
+        "solidBlock": true,
+        "stoneArch": true
+      },
+      {
+        "id": "b_w3_1_basin",
+        "x": 568,
+        "y": 456,
+        "w": 572,
+        "h": 55,
+        "active": true
+      },
+      {
+        "id": "b_w3_1_ecliff",
+        "x": 1140,
+        "y": 307,
+        "w": 36,
+        "h": 204,
+        "active": true,
+        "solidBlock": true,
+        "stoneArch": true
+      },
+      {
+        "id": "w3_adri_3",
+        "x": 1490,
+        "y": -62,
+        "w": 105,
+        "h": 18,
+        "active": true,
+        "invisible": true
+      },
+      {
+        "id": "v4_build_wtower",
+        "x": 3616,
+        "y": -900,
+        "w": 48,
+        "h": 1074,
+        "active": true,
+        "solidBlock": true,
+        "stoneArch": true,
+        "archTrimBottom": true
+      },
+      {
+        "id": "v4_build_lintel",
+        "x": 3664,
+        "y": 138,
+        "w": 316,
+        "h": 36,
+        "active": true,
+        "solidBlock": true,
+        "stoneArch": true,
+        "archTrimBottom": true
+      },
+      {
+        "id": "v4_build_step",
+        "x": 4000,
+        "y": 196,
+        "w": 78,
+        "h": 18,
+        "active": true
+      },
+      {
+        "id": "v4_build_well_deck",
+        "x": 3568,
+        "y": 252,
+        "w": 72,
+        "h": 16,
+        "active": true,
+        "woodDeck": true
+      },
+      {
+        "id": "v4_build_wcliff",
+        "x": 3536,
+        "y": 307,
+        "w": 32,
+        "h": 204,
+        "active": true,
+        "solidBlock": true,
+        "stoneArch": true
+      },
+      {
+        "id": "v4_build_basin",
+        "x": 3568,
+        "y": 456,
+        "w": 572,
+        "h": 55,
+        "active": true
+      },
+      {
+        "id": "v4_build_ecliff",
+        "x": 4140,
+        "y": 307,
+        "w": 36,
+        "h": 204,
+        "active": true,
+        "solidBlock": true,
+        "stoneArch": true
+      }
+    ],
+    "ladders": [
+      {
+        "id": "w3_lad_crypt",
+        "x": 1570,
+        "y": 252,
+        "h": 132
+      }
+    ],
+    "bridges": [
+      {
+        "id": "b_w3_1",
+        "x": 640,
+        "y": 252,
+        "w": 500,
+        "h": 16,
+        "platformId": "br_plat_w3_1",
+        "promptX": 598,
+        "promptY": 228,
+        "built": false
+      },
+      {
+        "id": "v4_build",
+        "x": 3640,
+        "y": 252,
+        "w": 500,
+        "h": 16,
+        "platformId": "br_plat_w3_2",
+        "promptX": 3598,
+        "promptY": 228,
+        "built": false
+      }
+    ],
+    "springs": [
+      {
+        "id": "sp_w3_camA",
+        "x": 1395,
+        "y": 186,
+        "w": 26,
+        "h": 12,
+        "power": -530,
+        "targetPlatform": "w3_camA_entry"
+      },
+      {
+        "id": "sp_w3_crypt_out",
+        "x": 2545,
+        "y": 372,
+        "w": 26,
+        "h": 12,
+        "power": -565,
+        "targetPlatform": "w3_plaza_hub"
+      },
+      {
+        "id": "sp_w3_ascent1",
+        "x": 4425,
+        "y": 240,
+        "w": 26,
+        "h": 12,
+        "power": -615,
+        "targetPlatform": "w3_cloud_mid"
+      },
+      {
+        "id": "sp_w3_ascent2",
+        "x": 4525,
+        "y": 66,
+        "w": 26,
+        "h": 12,
+        "power": -595,
+        "targetPlatform": "v4_sanctuary"
+      },
+      {
+        "id": "sp_b_w3_1_rescue",
+        "x": 586,
+        "y": 444,
+        "w": 26,
+        "h": 12,
+        "power": -648,
+        "targetPlatform": "b_w3_1_well_deck"
+      },
+      {
+        "id": "sp_v4_build_rescue",
+        "x": 3586,
+        "y": 444,
+        "w": 26,
+        "h": 12,
+        "power": -648,
+        "targetPlatform": "v4_build_well_deck"
+      }
+    ],
+    "gates": [
+      {
+        "id": "gate_w3_crate",
+        "x": 1993,
+        "y": 280,
+        "w": 28,
+        "h": 104,
+        "open": false
+      },
+      {
+        "id": "gate_w3_belcebu",
+        "x": 2154,
+        "y": 280,
+        "w": 28,
+        "h": 104,
+        "open": false
+      },
+      {
+        "id": "gate_w3_mem",
+        "x": 3232,
+        "y": 116,
+        "w": 28,
+        "h": 136,
+        "open": false
+      },
+      {
+        "id": "gate_w3_crypt",
+        "x": 3268,
+        "y": 116,
+        "w": 28,
+        "h": 136,
+        "open": false
+      },
+      {
+        "id": "gate_w3_orb",
+        "x": 3304,
+        "y": 116,
+        "w": 28,
+        "h": 136,
+        "open": false
+      }
+    ],
+    "crates": [
+      {
+        "id": "cr_w3",
+        "x": 1835,
+        "y": 358,
+        "w": 26,
+        "h": 26,
+        "label": "−",
+        "minX": 1760,
+        "maxX": 1965
+      }
+    ],
+    "plates": [
+      {
+        "id": "pl_w3",
+        "x": 1925,
+        "y": 378,
+        "w": 36,
+        "h": 8,
+        "opensGate": "gate_w3_crate"
+      }
+    ],
+    "buriedSpots": [
+      {
+        "id": "dig_orb",
+        "x": 3005,
+        "y": 242,
+        "spawnsItemId": "item_orb",
+        "dug": false
+      }
+    ],
+    "tunnels": [
+      {
+        "id": "tunnel_w3",
+        "x": 2095,
+        "y": 374,
+        "exitX": 2215,
+        "opensGate": "gate_w3_belcebu",
+        "hudSlot": 1,
+        "completed": false
+      }
+    ],
+    "carryItems": [
+      {
+        "id": "v4_relic",
+        "label": "5",
+        "color": "#ffd24c",
+        "x": 2395,
+        "y": 362,
+        "buried": false
+      },
+      {
+        "id": "item_orb",
+        "label": "4",
+        "color": "#c084fc",
+        "x": 3005,
+        "y": 228,
+        "buried": true
+      }
+    ],
+    "altars": [
+      {
+        "id": "v4_altar",
+        "x": 2465,
+        "y": 370,
+        "w": 38,
+        "h": 14,
+        "accepts": "v4_relic",
+        "label": "12−7",
+        "hudSlot": 3,
+        "opensGate": "gate_w3_crypt"
+      },
+      {
+        "id": "altar_orb",
+        "x": 3135,
+        "y": 238,
+        "w": 38,
+        "h": 14,
+        "accepts": "item_orb",
+        "label": "10−6",
+        "hudSlot": 2,
+        "opensGate": "gate_w3_orb"
+      }
+    ],
+    "mirrors": [],
+    "memoryGroup": {
+      "flagId": "mem_done",
+      "hudSlot": 0,
+      "opensGate": "gate_w3_mem",
+      "promptLabel": "Orden: 5−2 → 9−3 → 12−3",
+      "order": [
+        "m1",
+        "m2",
+        "m3"
+      ],
+      "progress": 0,
+      "switches": [
+        {
+          "id": "m2",
+          "label": "6",
+          "x": 1710,
+          "y": -112,
+          "lit": false
+        },
+        {
+          "id": "m1",
+          "label": "3",
+          "x": 1890,
+          "y": -112,
+          "lit": false
+        },
+        {
+          "id": "m3",
+          "label": "9",
+          "x": 2070,
+          "y": -112,
+          "lit": false
+        }
+      ]
+    },
+    "enemies": [
+      {
+        "id": "w3_en1",
+        "type": "patrol",
+        "x": 495,
+        "y": 234,
+        "w": 26,
+        "h": 18,
+        "minX": 440,
+        "maxX": 545,
+        "vx": 42
+      },
+      {
+        "id": "w3_en2",
+        "type": "armored",
+        "x": 1740,
+        "y": 228,
+        "w": 32,
+        "h": 24,
+        "minX": 1665,
+        "maxX": 1830,
+        "vx": 40
+      },
+      {
+        "id": "w3_en3",
+        "type": "chaser",
+        "x": 2755,
+        "y": 234,
+        "w": 26,
+        "h": 18,
+        "minX": 2680,
+        "maxX": 2835,
+        "vx": 58
+      },
+      {
+        "id": "w3_en4",
+        "type": "flyer",
+        "x": 1975,
+        "y": -156,
+        "w": 26,
+        "h": 18,
+        "minX": 1915,
+        "maxX": 2035,
+        "vx": 40,
+        "baseY": -156
+      },
+      {
+        "id": "w3_en5",
+        "type": "guardian",
+        "x": 4245,
+        "y": 224,
+        "w": 26,
+        "h": 28,
+        "minX": 4190,
+        "maxX": 4305,
+        "vx": 34
+      },
+      {
+        "id": "w3_en6",
+        "type": "patrol",
+        "x": 3460,
+        "y": 234,
+        "w": 26,
+        "h": 18,
+        "minX": 3410,
+        "maxX": 3520,
+        "vx": -44
+      }
+    ],
+    "checkpoints": [
+      {
+        "id": "w3_cp1",
+        "x": 1205,
+        "y": 252
+      },
+      {
+        "id": "w3_cp2",
+        "x": 3350,
+        "y": 252
+      },
+      {
+        "id": "w3_cp3",
+        "x": 4610,
+        "y": -85
+      }
+    ],
+    "chest": {
+      "x": 2300,
+      "y": 312
+    },
+    "secretRoom": {
+      "x": 1700,
+      "y": 338,
+      "width": 950
+    },
+    "hearts": [
+      {
+        "id": "w3_h1",
+        "x": 2275,
+        "y": -173
+      },
+      {
+        "id": "w3_h2",
+        "x": 2925,
+        "y": 135
+      }
+    ],
+    "stars": [
+      {
+        "id": "w3_s1",
+        "x": 2235,
+        "y": -174
+      },
+      {
+        "id": "w3_s2",
+        "x": 2270,
+        "y": 312
+      },
+      {
+        "id": "w3_s3",
+        "x": 3759,
+        "y": 112
+      },
+      {
+        "id": "w3_s4",
+        "x": 4435,
+        "y": -71
+      }
+    ],
+    "coins": [
+      {
+        "x": 165,
+        "y": 226
+      },
+      {
+        "x": 275,
+        "y": 182
+      },
+      {
+        "x": 430,
+        "y": 138
+      },
+      {
+        "x": 750,
+        "y": 220
+      },
+      {
+        "x": 820,
+        "y": 204
+      },
+      {
+        "x": 890,
+        "y": 220
+      },
+      {
+        "x": 1373,
+        "y": 172
+      },
+      {
+        "x": 1373,
+        "y": 144
+      },
+      {
+        "x": 1568,
+        "y": 12
+      },
+      {
+        "x": 1683,
+        "y": -38
+      },
+      {
+        "x": 1853,
+        "y": -138
+      },
+      {
+        "x": 2033,
+        "y": -138
+      },
+      {
+        "x": 2273,
+        "y": -202
+      },
+      {
+        "x": 2040,
+        "y": 358
+      },
+      {
+        "x": 2558,
+        "y": 320
+      },
+      {
+        "x": 2760,
+        "y": 178
+      },
+      {
+        "x": 2958,
+        "y": 134
+      },
+      {
+        "x": 3740,
+        "y": 220
+      },
+      {
+        "x": 3820,
+        "y": 204
+      },
+      {
+        "x": 4438,
+        "y": 175
+      },
+      {
+        "x": 4538,
+        "y": 5
+      },
+      {
+        "x": 4770,
+        "y": -111
+      },
+      {
+        "x": 4830,
+        "y": -125
+      },
+      {
+        "x": 4878,
+        "y": -111
+      },
+      {
+        "id": "c_b_w3_1_step",
+        "x": 1039,
+        "y": 170
+      },
+      {
+        "id": "c_b_w3_1_t1",
+        "x": 743,
+        "y": 112
+      },
+      {
+        "id": "c_b_w3_1_t2",
+        "x": 828,
+        "y": 100
+      },
+      {
+        "id": "c_b_w3_1_t3",
+        "x": 910,
+        "y": 112
+      },
+      {
+        "id": "c_v4_build_step",
+        "x": 4039,
+        "y": 170
+      },
+      {
+        "id": "c_w3b2_t1",
+        "x": 3839,
+        "y": 112
+      },
+      {
+        "id": "c_w3b2_t2",
+        "x": 3909,
+        "y": 112
+      }
+    ],
+    "signs": [
+      {
+        "x": 115,
+        "y": 252,
+        "text": "Plaza de los Enigmas: resuelve las 3 cámaras en el orden que prefieras."
+      },
+      {
+        "x": 1285,
+        "y": 252,
+        "text": "Arriba: Runas · Abajo: Cripta de Belcebú · Derecha: Jardín de Paloma."
+      },
+      {
+        "x": 1655,
+        "y": -112,
+        "text": "Activa los resultados en orden: 5−2, luego 9−3 y al final 12−3."
+      }
+    ],
+    "kingNPC": {
+      "king": "baltasar",
+      "x": 4915,
+      "y": -123
+    },
+    "portal": {
+      "x": 5010,
+      "y": -161,
+      "w": 54,
+      "h": 76,
+      "requiredFlags": [
+        "mem_done",
+        "v4_altar",
+        "altar_orb",
+        "b_w3_1",
+        "v4_build"
+      ]
+    }
+  },
+  "4": {
+    "id": 4,
+    "version": "7.0-redesign-w4",
+    "name": "Torre del Conocimiento",
+    "king": "melchor",
+    "width": 4641,
+    "groundY": 252,
+    "deathY": 606,
+    "cameraBottom": 346,
+    "verticalTop": -555,
+    "regions": [
+      {
+        "id": "W4_R1",
+        "name": "Piso 1 · Jardín de Vuelo y Base",
+        "x1": 0,
+        "x2": 1600,
+        "kishotenketsu": "Ki · Aprender Planeo + Puente 1 + 16÷4",
+        "tint": "rgba(45, 96, 191, 0.08)"
+      },
+      {
+        "id": "W4_R2",
+        "name": "Piso 2 · Gran Biblioteca (y=60)",
+        "x1": 1180,
+        "x2": 2680,
+        "kishotenketsu": "Shō · Atajo vertical + Prisma 8÷4=2",
+        "tint": "rgba(75, 142, 224, 0.07)"
+      },
+      {
+        "id": "W4_R3",
+        "name": "Piso 3 · Observatorio Astral (y=-130)",
+        "x1": 2400,
+        "x2": 3680,
+        "kishotenketsu": "Ten · Magia de Adri + 5÷5=1 + Prisma 9÷3=3",
+        "tint": "rgba(142, 196, 245, 0.07)"
+      },
+      {
+        "id": "W4_R4",
+        "name": "Piso 4 · Cúpula del Faro (y=-320)",
+        "x1": 3540,
+        "x2": 4641,
+        "kishotenketsu": "Ketsu & Celebración · Puente Celeste y Tres Reyes",
+        "tint": "rgba(255, 210, 76, 0.09)"
+      }
+    ],
+    "platforms": [
+      {
+        "id": "w4_p1_start",
+        "x": 0,
+        "y": 252,
+        "w": 808,
+        "h": 55,
+        "active": true
+      },
+      {
+        "id": "w4_glide_tower",
+        "x": 215,
+        "y": 132,
+        "w": 120,
+        "h": 18,
+        "active": true
+      },
+      {
+        "id": "w4_glide_land",
+        "x": 510,
+        "y": 186,
+        "w": 135,
+        "h": 18,
+        "active": true
+      },
+      {
+        "id": "br_plat_w4_1",
+        "x": 880,
+        "y": 252,
+        "w": 500,
+        "h": 55,
+        "active": false
+      },
+      {
+        "id": "w4_p1_east",
+        "x": 1380,
+        "y": 252,
+        "w": 520,
+        "h": 55,
+        "active": true
+      },
+      {
+        "id": "w4_p1_endwall",
+        "x": 1900,
+        "y": 82,
+        "w": 36,
+        "h": 225,
+        "active": true,
+        "solidBlock": true,
+        "stoneArch": true
+      },
+      {
+        "id": "w4_p2_floor",
+        "x": 1240,
+        "y": 60,
+        "w": 1440,
+        "h": 22,
+        "active": true
+      },
+      {
+        "id": "w4_p2_west_roof",
+        "x": 1212,
+        "y": -900,
+        "w": 427,
+        "h": 864,
+        "active": true,
+        "solidBlock": true,
+        "stoneArch": true,
+        "archTrimBottom": true
+      },
+      {
+        "id": "w4_p2_star1",
+        "x": 1255,
+        "y": 14,
+        "w": 215,
+        "h": 18,
+        "active": true
+      },
+      {
+        "id": "w4_p2_prism_plat",
+        "x": 2080,
+        "y": 14,
+        "w": 160,
+        "h": 18,
+        "active": true
+      },
+      {
+        "id": "w4_p2_heart1",
+        "x": 1720,
+        "y": -26,
+        "w": 95,
+        "h": 18,
+        "active": true
+      },
+      {
+        "id": "w4_p2_tower_gate",
+        "x": 2500,
+        "y": -108,
+        "w": 42,
+        "h": 90,
+        "active": true,
+        "solidBlock": true,
+        "stoneArch": true,
+        "archTrimBottom": true
+      },
+      {
+        "id": "w4_p3_floor",
+        "x": 2502,
+        "y": -130,
+        "w": 1099,
+        "h": 22,
+        "active": true
+      },
+      {
+        "id": "w4_adri_1",
+        "x": 2762,
+        "y": -182,
+        "w": 105,
+        "h": 18,
+        "active": true,
+        "invisible": true
+      },
+      {
+        "id": "w4_adri_2",
+        "x": 2877,
+        "y": -234,
+        "w": 105,
+        "h": 18,
+        "active": true,
+        "invisible": true
+      },
+      {
+        "id": "w4_p3_high_island",
+        "x": 2877,
+        "y": -336,
+        "w": 155,
+        "h": 18,
+        "active": true
+      },
+      {
+        "id": "w4_p3_glide_star2",
+        "x": 2537,
+        "y": -275,
+        "w": 115,
+        "h": 18,
+        "active": true
+      },
+      {
+        "id": "w4_p3_prism2_plat",
+        "x": 3262,
+        "y": -176,
+        "w": 155,
+        "h": 18,
+        "active": true
+      },
+      {
+        "id": "w4_p3_tower_gate",
+        "x": 3465,
+        "y": -296,
+        "w": 94,
+        "h": 88,
+        "active": true,
+        "solidBlock": true,
+        "stoneArch": true,
+        "archTrimBottom": true
+      },
+      {
+        "id": "w4_p4_west",
+        "x": 3465,
+        "y": -320,
+        "w": 216,
+        "h": 24,
+        "active": true
+      },
+      {
+        "id": "w4_p4_heart2",
+        "x": 3479,
+        "y": -366,
+        "w": 95,
+        "h": 18,
+        "active": true
+      },
+      {
+        "id": "br_plat_w4_2",
+        "x": 3681,
+        "y": -320,
+        "w": 500,
+        "h": 32,
+        "active": false
+      },
+      {
+        "id": "w4_p3_catch",
+        "x": 3601,
+        "y": -130,
+        "w": 600,
+        "h": 22,
+        "active": true
+      },
+      {
+        "id": "v4_sanctuary",
+        "x": 4181,
+        "y": -320,
+        "w": 460,
+        "h": 60,
+        "active": true
+      },
+      {
+        "id": "w4_adri_3",
+        "x": 2762,
+        "y": -286,
+        "w": 105,
+        "h": 18,
+        "active": true,
+        "invisible": true
+      },
+      {
+        "id": "bridge_w4_wtower",
+        "x": 856,
+        "y": -900,
+        "w": 48,
+        "h": 1074,
+        "active": true,
+        "solidBlock": true,
+        "stoneArch": true,
+        "archTrimBottom": true
+      },
+      {
+        "id": "bridge_w4_lintel",
+        "x": 904,
+        "y": 138,
+        "w": 256,
+        "h": 36,
+        "active": true,
+        "solidBlock": true,
+        "stoneArch": true,
+        "archTrimBottom": true
+      },
+      {
+        "id": "bridge_w4_step",
+        "x": 1248,
+        "y": 196,
+        "w": 78,
+        "h": 18,
+        "active": true
+      },
+      {
+        "id": "bridge_w4_well_deck",
+        "x": 808,
+        "y": 252,
+        "w": 72,
+        "h": 16,
+        "active": true,
+        "woodDeck": true
+      },
+      {
+        "id": "bridge_w4_wcliff",
+        "x": 776,
+        "y": 307,
+        "w": 32,
+        "h": 204,
+        "active": true,
+        "solidBlock": true,
+        "stoneArch": true
+      },
+      {
+        "id": "bridge_w4_basin",
+        "x": 808,
+        "y": 456,
+        "w": 572,
+        "h": 55,
+        "active": true
+      },
+      {
+        "id": "bridge_w4_ecliff",
+        "x": 1380,
+        "y": 307,
+        "w": 36,
+        "h": 204,
+        "active": true,
+        "solidBlock": true,
+        "stoneArch": true
+      },
+      {
+        "id": "w4_lift1_arch",
+        "x": 1797,
+        "y": 82,
+        "w": 42,
+        "h": 38,
+        "active": true,
+        "solidBlock": true,
+        "stoneArch": true,
+        "archTrimBottom": true
+      },
+      {
+        "id": "w4_p2_underslab",
+        "x": 1240,
+        "y": 82,
+        "w": 557,
+        "h": 24,
+        "active": true,
+        "solidBlock": true,
+        "stoneArch": true,
+        "archTrimBottom": true
+      },
+      {
+        "id": "w4_p2_west_endwall",
+        "x": 1212,
+        "y": -36,
+        "w": 28,
+        "h": 142,
+        "active": true,
+        "solidBlock": true,
+        "stoneArch": true
+      },
+      {
+        "id": "v4_build_wtower",
+        "x": 3657,
+        "y": -900,
+        "w": 48,
+        "h": 502,
+        "active": true,
+        "solidBlock": true,
+        "stoneArch": true,
+        "archTrimBottom": true
+      },
+      {
+        "id": "v4_build_lintel",
+        "x": 3705,
+        "y": -434,
+        "w": 316,
+        "h": 36,
+        "active": true,
+        "solidBlock": true,
+        "stoneArch": true,
+        "archTrimBottom": true
+      },
+      {
+        "id": "v4_build_step",
+        "x": 4041,
+        "y": -376,
+        "w": 78,
+        "h": 18,
+        "active": true
+      }
+    ],
+    "ladders": [
+      {
+        "id": "w4_lad_glide",
+        "x": 235,
+        "y": 132,
+        "h": 120
+      },
+      {
+        "id": "w4_lad_p2_p3",
+        "x": 2635,
+        "y": -130,
+        "h": 190
+      }
+    ],
+    "bridges": [
+      {
+        "id": "bridge_w4",
+        "x": 880,
+        "y": 252,
+        "w": 500,
+        "h": 16,
+        "platformId": "br_plat_w4_1",
+        "promptX": 838,
+        "promptY": 228,
+        "built": false
+      },
+      {
+        "id": "v4_build",
+        "x": 3681,
+        "y": -320,
+        "w": 500,
+        "h": 16,
+        "platformId": "br_plat_w4_2",
+        "promptX": 3639,
+        "promptY": -344,
+        "built": false
+      }
+    ],
+    "springs": [
+      {
+        "id": "sp_w4_to_p2",
+        "x": 1845,
+        "y": 240,
+        "w": 26,
+        "h": 12,
+        "power": -615,
+        "targetPlatform": "w4_p2_floor"
+      },
+      {
+        "id": "sp_w4_to_p3",
+        "x": 2565,
+        "y": 48,
+        "w": 26,
+        "h": 12,
+        "power": -615,
+        "targetPlatform": "w4_p3_floor"
+      },
+      {
+        "id": "sp_w4_to_p4",
+        "x": 3585,
+        "y": -142,
+        "w": 26,
+        "h": 12,
+        "power": -615,
+        "targetPlatform": "w4_p4_west"
+      },
+      {
+        "id": "sp_w4_catch_back",
+        "x": 3625,
+        "y": -142,
+        "w": 26,
+        "h": 12,
+        "power": -615,
+        "targetPlatform": "w4_p4_west"
+      },
+      {
+        "id": "sp_bridge_w4_rescue",
+        "x": 826,
+        "y": 444,
+        "w": 26,
+        "h": 12,
+        "power": -648,
+        "targetPlatform": "bridge_w4_well_deck"
+      }
+    ],
+    "gates": [
+      {
+        "id": "gate_w4_lift1",
+        "x": 1803,
+        "y": 120,
+        "w": 28,
+        "h": 132,
+        "open": false
+      },
+      {
+        "id": "gate_w4_belcebu",
+        "x": 1604,
+        "y": -36,
+        "w": 28,
+        "h": 96,
+        "open": false
+      },
+      {
+        "id": "gate_w4_lift2",
+        "x": 2506,
+        "y": -18,
+        "w": 28,
+        "h": 78,
+        "open": false
+      },
+      {
+        "id": "gate_w4_unit",
+        "x": 3477,
+        "y": -208,
+        "w": 30,
+        "h": 78,
+        "open": false
+      },
+      {
+        "id": "gate_w4_lift3",
+        "x": 3517,
+        "y": -208,
+        "w": 30,
+        "h": 78,
+        "open": false
+      }
+    ],
+    "crates": [],
+    "plates": [],
+    "buriedSpots": [
+      {
+        "id": "dig_w4",
+        "x": 1540,
+        "y": 242,
+        "spawnsItemId": "v4_relic",
+        "dug": false
+      }
+    ],
+    "tunnels": [
+      {
+        "id": "tun_w4_lib",
+        "x": 1665,
+        "y": 50,
+        "exitX": 1545,
+        "opensGate": "gate_w4_belcebu",
+        "completed": false
+      }
+    ],
+    "carryItems": [
+      {
+        "id": "v4_relic",
+        "label": "4",
+        "color": "#ffd24c",
+        "x": 1540,
+        "y": 228,
+        "buried": true
+      },
+      {
+        "id": "item_w4_one",
+        "label": "1",
+        "color": "#63e6be",
+        "x": 2942,
+        "y": -358,
+        "buried": false
+      }
+    ],
+    "altars": [
+      {
+        "id": "v4_altar",
+        "x": 1715,
+        "y": 238,
+        "w": 38,
+        "h": 14,
+        "accepts": "v4_relic",
+        "label": "16÷4",
+        "hudSlot": 3,
+        "opensGate": "gate_w4_lift1"
+      },
+      {
+        "id": "altar_w4_one",
+        "x": 3152,
+        "y": -144,
+        "w": 38,
+        "h": 14,
+        "accepts": "item_w4_one",
+        "label": "5÷5",
+        "hudSlot": 0,
+        "opensGate": "gate_w4_unit"
+      }
+    ],
+    "mirrors": [
+      {
+        "id": "mirror_1",
+        "x": 2160,
+        "y": 14,
+        "state": 0,
+        "targetState": 2,
+        "promptLabel": "8÷4 = ?",
+        "beamToX": 2515,
+        "beamToY": 22,
+        "opensGate": "gate_w4_lift2",
+        "hudSlot": 1
+      },
+      {
+        "id": "mirror_2",
+        "x": 3337,
+        "y": -176,
+        "state": 1,
+        "targetState": 3,
+        "promptLabel": "9÷3 = ?",
+        "beamToX": 3517,
+        "beamToY": -165,
+        "opensGate": "gate_w4_lift3",
+        "hudSlot": 2
+      }
+    ],
+    "memoryGroup": null,
+    "enemies": [
+      {
+        "id": "w4_en1",
+        "type": "patrol",
+        "x": 465,
+        "y": 234,
+        "w": 26,
+        "h": 18,
+        "minX": 410,
+        "maxX": 520,
+        "vx": 42
+      },
+      {
+        "id": "w4_en2",
+        "type": "flyer",
+        "x": 430,
+        "y": 118,
+        "w": 26,
+        "h": 18,
+        "minX": 380,
+        "maxX": 485,
+        "vx": 38
+      },
+      {
+        "id": "w4_en3",
+        "type": "armored",
+        "x": 1945,
+        "y": 36,
+        "w": 32,
+        "h": 24,
+        "minX": 1875,
+        "maxX": 2025,
+        "vx": 44
+      },
+      {
+        "id": "w4_en4",
+        "type": "chaser",
+        "x": 2355,
+        "y": 42,
+        "w": 26,
+        "h": 18,
+        "minX": 2290,
+        "maxX": 2435,
+        "vx": 58
+      },
+      {
+        "id": "w4_en5",
+        "type": "guardian",
+        "x": 2755,
+        "y": -158,
+        "w": 26,
+        "h": 28,
+        "minX": 2715,
+        "maxX": 2800,
+        "vx": 34
+      },
+      {
+        "id": "w4_en6",
+        "type": "patrol",
+        "x": 3062,
+        "y": -148,
+        "w": 26,
+        "h": 18,
+        "minX": 3017,
+        "maxX": 3107,
+        "vx": 40,
+        "baseY": -148
+      },
+      {
+        "id": "w4_en7",
+        "type": "patrol",
+        "x": 3861,
+        "y": -148,
+        "w": 26,
+        "h": 18,
+        "minX": 3801,
+        "maxX": 3941,
+        "vx": 46
+      }
+    ],
+    "checkpoints": [
+      {
+        "id": "w4_cp1",
+        "x": 1765,
+        "y": 60
+      },
+      {
+        "id": "w4_cp2",
+        "x": 2570,
+        "y": -130
+      },
+      {
+        "id": "w4_cp3",
+        "x": 4221,
+        "y": -320
+      }
+    ],
+    "chest": {
+      "x": 1485,
+      "y": 34
+    },
+    "secretRoom": {
+      "x": 1535,
+      "y": 60,
+      "width": 950
+    },
+    "hearts": [
+      {
+        "id": "w4_h1",
+        "x": 1765,
+        "y": -51
+      },
+      {
+        "id": "w4_h2",
+        "x": 3507,
+        "y": -391
+      }
+    ],
+    "stars": [
+      {
+        "id": "w4_s1",
+        "x": 1415,
+        "y": -12
+      },
+      {
+        "id": "w4_s2",
+        "x": 2592,
+        "y": -301
+      },
+      {
+        "id": "w4_s3",
+        "x": 3547,
+        "y": -392
+      },
+      {
+        "id": "w4_s4",
+        "x": 3800,
+        "y": -460
+      }
+    ],
+    "coins": [
+      {
+        "x": 313,
+        "y": 106
+      },
+      {
+        "x": 418,
+        "y": 198
+      },
+      {
+        "x": 528,
+        "y": 148
+      },
+      {
+        "x": 558,
+        "y": 160
+      },
+      {
+        "x": 990,
+        "y": 220
+      },
+      {
+        "x": 1060,
+        "y": 204
+      },
+      {
+        "x": 1130,
+        "y": 220
+      },
+      {
+        "x": 1858,
+        "y": 175
+      },
+      {
+        "x": 1858,
+        "y": 115
+      },
+      {
+        "x": 2198,
+        "y": -24
+      },
+      {
+        "x": 2578,
+        "y": -20
+      },
+      {
+        "x": 2578,
+        "y": -80
+      },
+      {
+        "x": 2840,
+        "y": -208
+      },
+      {
+        "x": 2955,
+        "y": -260
+      },
+      {
+        "x": 3280,
+        "y": -230
+      },
+      {
+        "x": 3315,
+        "y": -235
+      },
+      {
+        "x": 3633,
+        "y": -210
+      },
+      {
+        "x": 3633,
+        "y": -270
+      },
+      {
+        "x": 3860,
+        "y": -350
+      },
+      {
+        "x": 3920,
+        "y": -366
+      },
+      {
+        "x": 4331,
+        "y": -346
+      },
+      {
+        "x": 4391,
+        "y": -360
+      },
+      {
+        "x": 4359,
+        "y": -346
+      },
+      {
+        "id": "c_bridge_w4_step",
+        "x": 1287,
+        "y": 170
+      },
+      {
+        "id": "c_bridge_w4_t1",
+        "x": 968,
+        "y": 112
+      },
+      {
+        "id": "c_bridge_w4_t2",
+        "x": 1037,
+        "y": 100
+      },
+      {
+        "id": "c_bridge_w4_t3",
+        "x": 1104,
+        "y": 112
+      },
+      {
+        "id": "c_v4_build_step",
+        "x": 4080,
+        "y": -402
+      },
+      {
+        "id": "c_w4b2_t1",
+        "x": 3880,
+        "y": -460
+      },
+      {
+        "id": "c_w4b2_t2",
+        "x": 3950,
+        "y": -460
+      }
+    ],
+    "signs": [
+      {
+        "x": 135,
+        "y": 252,
+        "text": "¡Planeo desbloqueado! Sube la escalera y mantén SALTO en el aire para planear."
+      },
+      {
+        "x": 1810,
+        "y": 60,
+        "text": "Alinea el Prisma con ACCIÓN [E] hasta elegir el resultado de 8÷4."
+      },
+      {
+        "x": 2675,
+        "y": -130,
+        "text": "Observatorio: usa a Adri para el cristal 5÷5 y alinea el prisma 9÷3."
+      }
+    ],
+    "kingNPC": {
+      "king": "melchor",
+      "x": 4446,
+      "y": -358
+    },
+    "portal": {
+      "x": 4536,
+      "y": -396,
+      "w": 54,
+      "h": 76,
+      "requiredFlags": [
+        "bridge_w4",
+        "v4_altar",
+        "mirror_1",
+        "altar_w4_one",
+        "mirror_2",
+        "v4_build"
+      ]
+    }
+  },
+  "5": {
+    "id": 5,
+    "version": "7.0-redesign-w5",
+    "name": "Camino del Explorador",
+    "king": "gaspar",
+    "width": 5650,
+    "groundY": 252,
+    "deathY": 606,
+    "cameraBottom": 346,
+    "verticalTop": -380,
+    "regions": [
+      {
+        "id": "W5_R1",
+        "name": "Isla 1 · Puerto del Viento",
+        "x1": 0,
+        "x2": 1430,
+        "kishotenketsu": "Ki · Trampolín al [8] (2×4) + Puente 1",
+        "tint": "rgba(138, 72, 135, 0.08)"
+      },
+      {
+        "id": "W5_R2",
+        "name": "Isla 2 · Cumbre o Cañón",
+        "x1": 1430,
+        "x2": 2730,
+        "kishotenketsu": "Shō · Ruta Aérea libre vs Cañón de Belcebú (2×5)",
+        "tint": "rgba(204, 107, 125, 0.07)"
+      },
+      {
+        "id": "W5_R3",
+        "name": "Isla 3 · Valle de la Brújula",
+        "x1": 2730,
+        "x2": 3670,
+        "kishotenketsu": "Ten · Descenso a Isla Baja + Paloma [12] (3×4)",
+        "tint": "rgba(245, 157, 110, 0.07)"
+      },
+      {
+        "id": "W5_R4",
+        "name": "Isla 4 · Archipiélago Astral",
+        "x1": 3670,
+        "x2": 5050,
+        "kishotenketsu": "Ketsu · Adri [15] (3×5) + Puente 2 + Cascada Aérea",
+        "tint": "rgba(255, 229, 158, 0.07)"
+      },
+      {
+        "id": "W5_R5",
+        "name": "Isla 5 · Cumbre de Gaspar",
+        "x1": 5050,
+        "x2": 5650,
+        "kishotenketsu": "Celebración · Santuario de las Estrellas",
+        "tint": "rgba(255, 210, 76, 0.09)"
+      }
+    ],
+    "platforms": [
+      {
+        "id": "w5_i1_ground",
+        "x": 0,
+        "y": 252,
+        "w": 818,
+        "h": 55,
+        "active": true
+      },
+      {
+        "id": "w5_i1_step",
+        "x": 210,
+        "y": 204,
+        "w": 125,
+        "h": 18,
+        "active": true
+      },
+      {
+        "id": "w5_i1_lookout",
+        "x": 245,
+        "y": 34,
+        "w": 165,
+        "h": 18,
+        "active": true
+      },
+      {
+        "id": "w5_i1_drop",
+        "x": 445,
+        "y": 196,
+        "w": 105,
+        "h": 18,
+        "active": true
+      },
+      {
+        "id": "w5_i1_arch",
+        "x": 690,
+        "y": -900,
+        "w": 48,
+        "h": 1074,
+        "active": true,
+        "solidBlock": true,
+        "stoneArch": true,
+        "archTrimBottom": true
+      },
+      {
+        "id": "br_plat_w5_1",
+        "x": 890,
+        "y": 252,
+        "w": 500,
+        "h": 55,
+        "active": false
+      },
+      {
+        "id": "w5_i2_canyon",
+        "x": 1390,
+        "y": 252,
+        "w": 1330,
+        "h": 55,
+        "active": true
+      },
+      {
+        "id": "w5_i2_ped",
+        "x": 1495,
+        "y": 198,
+        "w": 110,
+        "h": 18,
+        "active": true
+      },
+      {
+        "id": "w5_i2_cloud1",
+        "x": 1505,
+        "y": 82,
+        "w": 165,
+        "h": 18,
+        "active": true
+      },
+      {
+        "id": "w5_i2_cloud_mov",
+        "x": 1735,
+        "y": 68,
+        "w": 120,
+        "h": 18,
+        "active": true,
+        "moving": true,
+        "baseX": 1735,
+        "range": 42,
+        "speed": 1.5
+      },
+      {
+        "id": "w5_i2_cloud2",
+        "x": 1935,
+        "y": 58,
+        "w": 190,
+        "h": 18,
+        "active": true
+      },
+      {
+        "id": "w5_i2_canyon_roof",
+        "x": 2070,
+        "y": 114,
+        "w": 552,
+        "h": 38,
+        "active": true,
+        "solidBlock": true,
+        "archTrimBottom": true
+      },
+      {
+        "id": "w5_i2_chest_ledge",
+        "x": 2305,
+        "y": 204,
+        "w": 110,
+        "h": 18,
+        "active": true
+      },
+      {
+        "id": "w5_i2_gate_tower",
+        "x": 2622,
+        "y": -900,
+        "w": 48,
+        "h": 1074,
+        "active": true,
+        "solidBlock": true,
+        "stoneArch": true,
+        "archTrimBottom": true
+      },
+      {
+        "id": "w5_i3_island",
+        "x": 2740,
+        "y": 330,
+        "w": 900,
+        "h": 55,
+        "active": true
+      },
+      {
+        "id": "w5_i3_secret_shelf",
+        "x": 2810,
+        "y": 280,
+        "w": 125,
+        "h": 18,
+        "active": true
+      },
+      {
+        "id": "w5_i3_arch",
+        "x": 3010,
+        "y": 278,
+        "w": 130,
+        "h": 18,
+        "active": true
+      },
+      {
+        "id": "w5_i3_endwall",
+        "x": 3640,
+        "y": 176,
+        "w": 36,
+        "h": 209,
+        "active": true,
+        "solidBlock": true,
+        "stoneArch": true
+      },
+      {
+        "id": "w5_i4_main",
+        "x": 3537,
+        "y": 150,
+        "w": 771,
+        "h": 26,
+        "active": true
+      },
+      {
+        "id": "w5_adri_1",
+        "x": 3810,
+        "y": 100,
+        "w": 105,
+        "h": 18,
+        "active": true,
+        "invisible": true
+      },
+      {
+        "id": "w5_adri_2",
+        "x": 3925,
+        "y": 50,
+        "w": 105,
+        "h": 18,
+        "active": true,
+        "invisible": true
+      },
+      {
+        "id": "w5_adri_3",
+        "x": 3810,
+        "y": 0,
+        "w": 105,
+        "h": 18,
+        "active": true,
+        "invisible": true
+      },
+      {
+        "id": "w5_i4_sky15",
+        "x": 3925,
+        "y": -50,
+        "w": 160,
+        "h": 18,
+        "active": true
+      },
+      {
+        "id": "w5_i4_star3",
+        "x": 4120,
+        "y": -72,
+        "w": 102,
+        "h": 18,
+        "active": true
+      },
+      {
+        "id": "w5_i4_tower",
+        "x": 4222,
+        "y": -900,
+        "w": 48,
+        "h": 972,
+        "active": true,
+        "solidBlock": true,
+        "stoneArch": true,
+        "archTrimBottom": true
+      },
+      {
+        "id": "br_plat_w5_2",
+        "x": 4380,
+        "y": 150,
+        "w": 500,
+        "h": 48,
+        "active": false
+      },
+      {
+        "id": "w5_i4_launch",
+        "x": 4880,
+        "y": 150,
+        "w": 165,
+        "h": 48,
+        "active": true
+      },
+      {
+        "id": "w5_cloud_step",
+        "x": 4945,
+        "y": -15,
+        "w": 195,
+        "h": 20,
+        "active": true
+      },
+      {
+        "id": "w5_star4_cloud",
+        "x": 4780,
+        "y": -45,
+        "w": 110,
+        "h": 18,
+        "active": true
+      },
+      {
+        "id": "v4_sanctuary",
+        "x": 5050,
+        "y": -175,
+        "w": 570,
+        "h": 60,
+        "active": true
+      },
+      {
+        "id": "w5_lift_lintel",
+        "x": 3537,
+        "y": 176,
+        "w": 40,
+        "h": 22,
+        "active": true,
+        "solidBlock": true,
+        "stoneArch": true,
+        "archTrimBottom": true
+      },
+      {
+        "id": "bridge_w5_wtower",
+        "x": 866,
+        "y": -900,
+        "w": 48,
+        "h": 1074,
+        "active": true,
+        "solidBlock": true,
+        "stoneArch": true,
+        "archTrimBottom": true
+      },
+      {
+        "id": "bridge_w5_lintel",
+        "x": 914,
+        "y": 138,
+        "w": 316,
+        "h": 36,
+        "active": true,
+        "solidBlock": true,
+        "stoneArch": true,
+        "archTrimBottom": true
+      },
+      {
+        "id": "bridge_w5_step",
+        "x": 1250,
+        "y": 196,
+        "w": 78,
+        "h": 18,
+        "active": true
+      },
+      {
+        "id": "bridge_w5_well_deck",
+        "x": 818,
+        "y": 252,
+        "w": 72,
+        "h": 16,
+        "active": true,
+        "woodDeck": true
+      },
+      {
+        "id": "bridge_w5_wcliff",
+        "x": 786,
+        "y": 307,
+        "w": 32,
+        "h": 204,
+        "active": true,
+        "solidBlock": true,
+        "stoneArch": true
+      },
+      {
+        "id": "bridge_w5_basin",
+        "x": 818,
+        "y": 456,
+        "w": 572,
+        "h": 55,
+        "active": true
+      },
+      {
+        "id": "bridge_w5_ecliff",
+        "x": 1390,
+        "y": 307,
+        "w": 36,
+        "h": 204,
+        "active": true,
+        "solidBlock": true,
+        "stoneArch": true
+      },
+      {
+        "id": "w5_i2_return_ledge",
+        "x": 2733,
+        "y": 252,
+        "w": 92,
+        "h": 18,
+        "active": true
+      },
+      {
+        "id": "v4_build_wtower",
+        "x": 4356,
+        "y": -900,
+        "w": 48,
+        "h": 972,
+        "active": true,
+        "solidBlock": true,
+        "stoneArch": true,
+        "archTrimBottom": true
+      },
+      {
+        "id": "v4_build_lintel",
+        "x": 4404,
+        "y": 36,
+        "w": 316,
+        "h": 36,
+        "active": true,
+        "solidBlock": true,
+        "stoneArch": true,
+        "archTrimBottom": true
+      },
+      {
+        "id": "v4_build_step",
+        "x": 4740,
+        "y": 94,
+        "w": 78,
+        "h": 18,
+        "active": true
+      },
+      {
+        "id": "v4_build_well_deck",
+        "x": 4308,
+        "y": 150,
+        "w": 72,
+        "h": 16,
+        "active": true,
+        "woodDeck": true
+      },
+      {
+        "id": "v4_build_wcliff",
+        "x": 4276,
+        "y": 176,
+        "w": 32,
+        "h": 233,
+        "active": true,
+        "solidBlock": true,
+        "stoneArch": true
+      },
+      {
+        "id": "v4_build_basin",
+        "x": 4308,
+        "y": 354,
+        "w": 572,
+        "h": 55,
+        "active": true
+      },
+      {
+        "id": "v4_build_ecliff",
+        "x": 4880,
+        "y": 198,
+        "w": 36,
+        "h": 211,
+        "active": true,
+        "solidBlock": true,
+        "stoneArch": true
+      }
+    ],
+    "ladders": [
+      {
+        "id": "w5_lad_secret",
+        "x": 2830,
+        "y": 280,
+        "h": 50
+      }
+    ],
+    "bridges": [
+      {
+        "id": "bridge_w5",
+        "x": 890,
+        "y": 252,
+        "w": 500,
+        "h": 16,
+        "platformId": "br_plat_w5_1",
+        "promptX": 848,
+        "promptY": 228,
+        "built": false
+      },
+      {
+        "id": "v4_build",
+        "x": 4380,
+        "y": 150,
+        "w": 500,
+        "h": 16,
+        "platformId": "br_plat_w5_2",
+        "promptX": 4338,
+        "promptY": 126,
+        "built": false
+      }
+    ],
+    "springs": [
+      {
+        "id": "sp_w5_1",
+        "x": 295,
+        "y": 192,
+        "w": 26,
+        "h": 12,
+        "power": -605,
+        "targetPlatform": "w5_i1_lookout"
+      },
+      {
+        "id": "sp_w5_2",
+        "x": 1535,
+        "y": 186,
+        "w": 26,
+        "h": 12,
+        "power": -535,
+        "targetPlatform": "w5_i2_cloud1"
+      },
+      {
+        "id": "sp_w5_i3_back",
+        "x": 2765,
+        "y": 318,
+        "w": 26,
+        "h": 12,
+        "power": -510,
+        "targetPlatform": "w5_i2_return_ledge"
+      },
+      {
+        "id": "sp_w5_4",
+        "x": 3590,
+        "y": 318,
+        "w": 26,
+        "h": 12,
+        "power": -635,
+        "targetPlatform": "w5_i4_main"
+      },
+      {
+        "id": "sp_w5_ascent1",
+        "x": 4980,
+        "y": 138,
+        "w": 26,
+        "h": 12,
+        "power": -605,
+        "targetPlatform": "w5_cloud_step"
+      },
+      {
+        "id": "sp_w5_ascent2",
+        "x": 5085,
+        "y": -27,
+        "w": 26,
+        "h": 12,
+        "power": -595,
+        "targetPlatform": "v4_sanctuary"
+      },
+      {
+        "id": "sp_bridge_w5_rescue",
+        "x": 836,
+        "y": 444,
+        "w": 26,
+        "h": 12,
+        "power": -648,
+        "targetPlatform": "bridge_w5_well_deck"
+      },
+      {
+        "id": "sp_v4_build_rescue",
+        "x": 4326,
+        "y": 342,
+        "w": 26,
+        "h": 12,
+        "power": -648,
+        "targetPlatform": "v4_build_well_deck"
+      }
+    ],
+    "gates": [
+      {
+        "id": "gate_w5_1",
+        "x": 700,
+        "y": 174,
+        "w": 28,
+        "h": 78,
+        "open": false
+      },
+      {
+        "id": "gate_w5_belcebu",
+        "x": 2214,
+        "y": 152,
+        "w": 28,
+        "h": 100,
+        "open": false
+      },
+      {
+        "id": "gate_w5_2",
+        "x": 2632,
+        "y": 174,
+        "w": 28,
+        "h": 78,
+        "open": false
+      },
+      {
+        "id": "gate_w5_lift",
+        "x": 3543,
+        "y": 198,
+        "w": 28,
+        "h": 132,
+        "open": false
+      },
+      {
+        "id": "gate_w5_3",
+        "x": 4232,
+        "y": 72,
+        "w": 28,
+        "h": 78,
+        "open": false
+      }
+    ],
+    "crates": [],
+    "plates": [],
+    "buriedSpots": [
+      {
+        "id": "dig_compass",
+        "x": 3235,
+        "y": 320,
+        "spawnsItemId": "item_compass",
+        "dug": false
+      }
+    ],
+    "tunnels": [
+      {
+        "id": "tunnel_w5",
+        "x": 2155,
+        "y": 242,
+        "exitX": 2275,
+        "opensGate": "gate_w5_belcebu",
+        "completed": false
+      }
+    ],
+    "carryItems": [
+      {
+        "id": "item_m5_8",
+        "label": "8",
+        "color": "#63e6be",
+        "x": 325,
+        "y": 12,
+        "buried": false
+      },
+      {
+        "id": "v4_relic",
+        "label": "10",
+        "color": "#c084fc",
+        "x": 2445,
+        "y": 230,
+        "buried": false
+      },
+      {
+        "id": "item_compass",
+        "label": "12",
+        "color": "#ffd24c",
+        "x": 3235,
+        "y": 306,
+        "buried": true
+      },
+      {
+        "id": "item_m5_15",
+        "label": "15",
+        "color": "#f0645a",
+        "x": 3995,
+        "y": -72,
+        "buried": false
+      }
+    ],
+    "altars": [
+      {
+        "id": "altar_m5_8",
+        "x": 605,
+        "y": 238,
+        "w": 38,
+        "h": 14,
+        "accepts": "item_m5_8",
+        "label": "2×4",
+        "hudSlot": 0,
+        "opensGate": "gate_w5_1"
+      },
+      {
+        "id": "v4_altar",
+        "x": 2545,
+        "y": 238,
+        "w": 38,
+        "h": 14,
+        "accepts": "v4_relic",
+        "label": "2×5",
+        "hudSlot": 3,
+        "opensGate": "gate_w5_2"
+      },
+      {
+        "id": "altar_compass",
+        "x": 3460,
+        "y": 316,
+        "w": 38,
+        "h": 14,
+        "accepts": "item_compass",
+        "label": "3×4",
+        "hudSlot": 1,
+        "opensGate": "gate_w5_lift"
+      },
+      {
+        "id": "altar_m5_15",
+        "x": 4155,
+        "y": 136,
+        "w": 38,
+        "h": 14,
+        "accepts": "item_m5_15",
+        "label": "3×5",
+        "hudSlot": 2,
+        "opensGate": "gate_w5_3"
+      }
+    ],
+    "mirrors": [],
+    "memoryGroup": null,
+    "enemies": [
+      {
+        "id": "w5_en1",
+        "type": "patrol",
+        "x": 505,
+        "y": 234,
+        "w": 26,
+        "h": 18,
+        "minX": 455,
+        "maxX": 555,
+        "vx": 45
+      },
+      {
+        "id": "w5_en2",
+        "type": "flyer",
+        "x": 1850,
+        "y": 18,
+        "w": 26,
+        "h": 18,
+        "minX": 1790,
+        "maxX": 1910,
+        "vx": 46
+      },
+      {
+        "id": "w5_en3",
+        "type": "chaser",
+        "x": 1810,
+        "y": 234,
+        "w": 26,
+        "h": 18,
+        "minX": 1725,
+        "maxX": 1910,
+        "vx": 60
+      },
+      {
+        "id": "w5_en4",
+        "type": "armored",
+        "x": 1990,
+        "y": 228,
+        "w": 32,
+        "h": 24,
+        "minX": 1940,
+        "maxX": 2055,
+        "vx": 44
+      },
+      {
+        "id": "w5_en5",
+        "type": "patrol",
+        "x": 3045,
+        "y": 312,
+        "w": 26,
+        "h": 18,
+        "minX": 2985,
+        "maxX": 3110,
+        "vx": -46
+      },
+      {
+        "id": "w5_en6",
+        "type": "guardian",
+        "x": 3365,
+        "y": 302,
+        "w": 26,
+        "h": 28,
+        "minX": 3325,
+        "maxX": 3405,
+        "vx": 36
+      },
+      {
+        "id": "w5_en7",
+        "type": "patrol",
+        "x": 4460,
+        "y": 257,
+        "w": 26,
+        "h": 18,
+        "minX": 4400,
+        "maxX": 4530,
+        "vx": 44
+      }
+    ],
+    "checkpoints": [
+      {
+        "id": "w5_cp1",
+        "x": 1445,
+        "y": 252
+      },
+      {
+        "id": "w5_cp2",
+        "x": 3705,
+        "y": 150
+      },
+      {
+        "id": "w5_cp3",
+        "x": 5125,
+        "y": -175
+      }
+    ],
+    "chest": {
+      "x": 2355,
+      "y": 178
+    },
+    "secretRoom": {
+      "x": 2870,
+      "y": 280,
+      "width": 950
+    },
+    "hearts": [
+      {
+        "id": "w5_h1",
+        "x": 2268,
+        "y": 87
+      },
+      {
+        "id": "w5_h2",
+        "x": 4195,
+        "y": -97
+      }
+    ],
+    "stars": [
+      {
+        "id": "w5_s1",
+        "x": 2030,
+        "y": 32
+      },
+      {
+        "id": "w5_s2",
+        "x": 2325,
+        "y": 178
+      },
+      {
+        "id": "w5_s3",
+        "x": 4155,
+        "y": -98
+      },
+      {
+        "id": "w5_s4",
+        "x": 4830,
+        "y": -71
+      }
+    ],
+    "coins": [
+      {
+        "x": 160,
+        "y": 226
+      },
+      {
+        "x": 308,
+        "y": 135
+      },
+      {
+        "x": 308,
+        "y": 85
+      },
+      {
+        "x": 860,
+        "y": 220
+      },
+      {
+        "x": 930,
+        "y": 204
+      },
+      {
+        "x": 1513,
+        "y": 172
+      },
+      {
+        "x": 1548,
+        "y": 125
+      },
+      {
+        "x": 1795,
+        "y": 40
+      },
+      {
+        "x": 1990,
+        "y": 32
+      },
+      {
+        "x": 2698,
+        "y": 226
+      },
+      {
+        "x": 2751,
+        "y": 226
+      },
+      {
+        "x": 3075,
+        "y": 252
+      },
+      {
+        "x": 3603,
+        "y": 255
+      },
+      {
+        "x": 3603,
+        "y": 195
+      },
+      {
+        "x": 3860,
+        "y": 74
+      },
+      {
+        "x": 3975,
+        "y": 24
+      },
+      {
+        "x": 3860,
+        "y": -26
+      },
+      {
+        "x": 4390,
+        "y": 118
+      },
+      {
+        "x": 4460,
+        "y": 104
+      },
+      {
+        "x": 4993,
+        "y": 75
+      },
+      {
+        "x": 5098,
+        "y": -95
+      },
+      {
+        "x": 5280,
+        "y": -201
+      },
+      {
+        "x": 5340,
+        "y": -215
+      },
+      {
+        "x": 5388,
+        "y": -201
+      },
+      {
+        "id": "c_bridge_w5_step",
+        "x": 1289,
+        "y": 170
+      },
+      {
+        "id": "c_bridge_w5_t1",
+        "x": 993,
+        "y": 112
+      },
+      {
+        "id": "c_bridge_w5_t2",
+        "x": 1078,
+        "y": 100
+      },
+      {
+        "id": "c_bridge_w5_t3",
+        "x": 1160,
+        "y": 112
+      },
+      {
+        "id": "c_w5_croof1",
+        "x": 2145,
+        "y": 88
+      },
+      {
+        "id": "c_w5_croof2",
+        "x": 2305,
+        "y": 88
+      },
+      {
+        "id": "c_v4_build_step",
+        "x": 4779,
+        "y": 68
+      },
+      {
+        "id": "c_v4_build_t1",
+        "x": 4483,
+        "y": 10
+      },
+      {
+        "id": "c_v4_build_t2",
+        "x": 4568,
+        "y": -2
+      },
+      {
+        "id": "c_v4_build_t3",
+        "x": 4650,
+        "y": 10
+      }
+    ],
+    "signs": [
+      {
+        "x": 115,
+        "y": 252,
+        "text": "Islas de las Estrellas: resuelve las multiplicaciones para elevar los vientos."
+      },
+      {
+        "x": 1475,
+        "y": 252,
+        "text": "Elige tu ruta: Cumbre de las Nubes (arriba) o Paso del Cañón (abajo)."
+      },
+      {
+        "x": 3745,
+        "y": 150,
+        "text": "Adri revelará los escalones hacia el cristal 3×5."
+      }
+    ],
+    "kingNPC": {
+      "king": "gaspar",
+      "x": 5430,
+      "y": -213
+    },
+    "portal": {
+      "x": 5525,
+      "y": -251,
+      "w": 54,
+      "h": 76,
+      "requiredFlags": [
+        "altar_m5_8",
+        "v4_altar",
+        "altar_compass",
+        "altar_m5_15",
+        "bridge_w5",
+        "v4_build"
+      ]
+    }
+  },
+  "6": {
+    "id": 6,
+    "version": "7.0-redesign-w6",
+    "name": "Castillo Perseverancia",
+    "king": "baltasar",
+    "width": 5720,
+    "groundY": 252,
+    "deathY": 606,
+    "cameraBottom": 346,
+    "verticalTop": -380,
+    "regions": [
+      {
+        "id": "W6_R1",
+        "name": "1 · Foso Real y Patio de Paloma",
+        "x1": 0,
+        "x2": 1600,
+        "kishotenketsu": "Ki · Puente 1 de Papá + Paloma (7×2=14)",
+        "tint": "rgba(81, 34, 138, 0.09)"
+      },
+      {
+        "id": "W6_R2",
+        "name": "2 · Alas Gemelas (Adri, Papá y Belcebú)",
+        "x1": 1600,
+        "x2": 3380,
+        "kishotenketsu": "Shō/Ten · Arriba Prisma 10÷5=2 · Abajo Corona 3×6=18",
+        "tint": "rgba(138, 59, 184, 0.08)"
+      },
+      {
+        "id": "W6_R3",
+        "name": "3 · Gran Salón Astral",
+        "x1": 3380,
+        "x2": 5040,
+        "kishotenketsu": "Ketsu · Puente 3 + Prisma 9÷3=3 + Cascada Real",
+        "tint": "rgba(214, 104, 179, 0.07)"
+      },
+      {
+        "id": "W6_R4",
+        "name": "4 · Trono de los Tres Reyes",
+        "x1": 5040,
+        "x2": 5720,
+        "kishotenketsu": "Celebración Final · El Tesoro de Navidad",
+        "tint": "rgba(255, 207, 135, 0.10)"
+      }
+    ],
+    "platforms": [
+      {
+        "id": "w6_entry",
+        "x": 0,
+        "y": 252,
+        "w": 468,
+        "h": 55,
+        "active": true
+      },
+      {
+        "id": "w6_entry_step",
+        "x": 220,
+        "y": 204,
+        "w": 130,
+        "h": 18,
+        "active": true
+      },
+      {
+        "id": "br_plat_w6_1",
+        "x": 540,
+        "y": 252,
+        "w": 500,
+        "h": 55,
+        "active": false
+      },
+      {
+        "id": "w6_courtyard",
+        "x": 1040,
+        "y": 252,
+        "w": 548,
+        "h": 55,
+        "active": true
+      },
+      {
+        "id": "w6_court_arch",
+        "x": 1175,
+        "y": 204,
+        "w": 120,
+        "h": 18,
+        "active": true
+      },
+      {
+        "id": "w6_r1_tower",
+        "x": 1540,
+        "y": -900,
+        "w": 48,
+        "h": 1074,
+        "active": true,
+        "solidBlock": true,
+        "stoneArch": true,
+        "archTrimBottom": true
+      },
+      {
+        "id": "w6_grand_hall",
+        "x": 1588,
+        "y": 252,
+        "w": 1792,
+        "h": 28,
+        "active": true,
+        "hasCaveBelow": true
+      },
+      {
+        "id": "w6_adri_1",
+        "x": 1770,
+        "y": 204,
+        "w": 105,
+        "h": 18,
+        "active": true,
+        "invisible": true
+      },
+      {
+        "id": "w6_adri_2",
+        "x": 1885,
+        "y": 156,
+        "w": 105,
+        "h": 18,
+        "active": true,
+        "invisible": true
+      },
+      {
+        "id": "w6_adri_3",
+        "x": 1770,
+        "y": 108,
+        "w": 105,
+        "h": 18,
+        "active": true,
+        "invisible": true
+      },
+      {
+        "id": "w6_upper_west",
+        "x": 1885,
+        "y": 62,
+        "w": 215,
+        "h": 28,
+        "active": true,
+        "solidBlock": true,
+        "stoneArch": true,
+        "archTrimBottom": true
+      },
+      {
+        "id": "w6_upper_star1",
+        "x": 1685,
+        "y": 42,
+        "w": 95,
+        "h": 18,
+        "active": true
+      },
+      {
+        "id": "br_plat_w6_2",
+        "x": 2100,
+        "y": 62,
+        "w": 500,
+        "h": 24,
+        "active": false
+      },
+      {
+        "id": "w6_upper_east",
+        "x": 2600,
+        "y": 62,
+        "w": 340,
+        "h": 28,
+        "active": true,
+        "solidBlock": true,
+        "stoneArch": true,
+        "archTrimBottom": true
+      },
+      {
+        "id": "w6_vault_left",
+        "x": 1892,
+        "y": 280,
+        "w": 28,
+        "h": 161,
+        "active": true,
+        "solidBlock": true,
+        "stoneArch": true
+      },
+      {
+        "id": "w6_vault_floor",
+        "x": 1920,
+        "y": 386,
+        "w": 1120,
+        "h": 55,
+        "active": true
+      },
+      {
+        "id": "w6_vault_secret",
+        "x": 2025,
+        "y": 338,
+        "w": 115,
+        "h": 18,
+        "active": true
+      },
+      {
+        "id": "w6_vault_chest",
+        "x": 2665,
+        "y": 340,
+        "w": 110,
+        "h": 18,
+        "active": true
+      },
+      {
+        "id": "w6_vault_end",
+        "x": 3040,
+        "y": 280,
+        "w": 32,
+        "h": 161,
+        "active": true,
+        "solidBlock": true,
+        "stoneArch": true
+      },
+      {
+        "id": "w6_hall_tower",
+        "x": 3308,
+        "y": -900,
+        "w": 94,
+        "h": 1016,
+        "active": true,
+        "solidBlock": true,
+        "stoneArch": true,
+        "archTrimBottom": true
+      },
+      {
+        "id": "w6_astral_west",
+        "x": 3380,
+        "y": 252,
+        "w": 228,
+        "h": 55,
+        "active": true
+      },
+      {
+        "id": "br_plat_w6_3",
+        "x": 3680,
+        "y": 252,
+        "w": 500,
+        "h": 55,
+        "active": false
+      },
+      {
+        "id": "w6_astral_east",
+        "x": 4180,
+        "y": 252,
+        "w": 620,
+        "h": 55,
+        "active": true
+      },
+      {
+        "id": "w6_prism2_step",
+        "x": 4300,
+        "y": 204,
+        "w": 110,
+        "h": 18,
+        "active": true
+      },
+      {
+        "id": "w6_prism2_top",
+        "x": 4435,
+        "y": 160,
+        "w": 160,
+        "h": 18,
+        "active": true
+      },
+      {
+        "id": "w6_star3_ledge",
+        "x": 4455,
+        "y": 108,
+        "w": 100,
+        "h": 18,
+        "active": true
+      },
+      {
+        "id": "w6_final_tower",
+        "x": 4685,
+        "y": -900,
+        "w": 48,
+        "h": 1074,
+        "active": true,
+        "solidBlock": true,
+        "stoneArch": true,
+        "archTrimBottom": true
+      },
+      {
+        "id": "w6_royal_mid",
+        "x": 4735,
+        "y": 72,
+        "w": 255,
+        "h": 22,
+        "active": true
+      },
+      {
+        "id": "w6_star4_ledge",
+        "x": 4760,
+        "y": 16,
+        "w": 115,
+        "h": 18,
+        "active": true
+      },
+      {
+        "id": "v4_sanctuary",
+        "x": 4940,
+        "y": -95,
+        "w": 740,
+        "h": 60,
+        "active": true
+      },
+      {
+        "id": "bridge_w6_wtower",
+        "x": 516,
+        "y": -900,
+        "w": 48,
+        "h": 1074,
+        "active": true,
+        "solidBlock": true,
+        "stoneArch": true,
+        "archTrimBottom": true
+      },
+      {
+        "id": "bridge_w6_lintel",
+        "x": 564,
+        "y": 138,
+        "w": 316,
+        "h": 36,
+        "active": true,
+        "solidBlock": true,
+        "stoneArch": true,
+        "archTrimBottom": true
+      },
+      {
+        "id": "bridge_w6_step",
+        "x": 900,
+        "y": 196,
+        "w": 78,
+        "h": 18,
+        "active": true
+      },
+      {
+        "id": "bridge_w6_well_deck",
+        "x": 468,
+        "y": 252,
+        "w": 72,
+        "h": 16,
+        "active": true,
+        "woodDeck": true
+      },
+      {
+        "id": "bridge_w6_wcliff",
+        "x": 436,
+        "y": 307,
+        "w": 32,
+        "h": 204,
+        "active": true,
+        "solidBlock": true,
+        "stoneArch": true
+      },
+      {
+        "id": "bridge_w6_basin",
+        "x": 468,
+        "y": 456,
+        "w": 572,
+        "h": 55,
+        "active": true
+      },
+      {
+        "id": "bridge_w6_ecliff",
+        "x": 1040,
+        "y": 307,
+        "w": 36,
+        "h": 204,
+        "active": true,
+        "solidBlock": true,
+        "stoneArch": true
+      },
+      {
+        "id": "bridge_w6_2_wtower",
+        "x": 2076,
+        "y": -900,
+        "w": 48,
+        "h": 884,
+        "active": true,
+        "solidBlock": true,
+        "stoneArch": true,
+        "archTrimBottom": true
+      },
+      {
+        "id": "bridge_w6_2_lintel",
+        "x": 2124,
+        "y": -52,
+        "w": 316,
+        "h": 36,
+        "active": true,
+        "solidBlock": true,
+        "stoneArch": true,
+        "archTrimBottom": true
+      },
+      {
+        "id": "bridge_w6_2_step",
+        "x": 2460,
+        "y": 6,
+        "w": 78,
+        "h": 18,
+        "active": true
+      },
+      {
+        "id": "v4_build_wtower",
+        "x": 3656,
+        "y": -900,
+        "w": 48,
+        "h": 1074,
+        "active": true,
+        "solidBlock": true,
+        "stoneArch": true,
+        "archTrimBottom": true
+      },
+      {
+        "id": "v4_build_lintel",
+        "x": 3704,
+        "y": 138,
+        "w": 316,
+        "h": 36,
+        "active": true,
+        "solidBlock": true,
+        "stoneArch": true,
+        "archTrimBottom": true
+      },
+      {
+        "id": "v4_build_step",
+        "x": 4040,
+        "y": 196,
+        "w": 78,
+        "h": 18,
+        "active": true
+      },
+      {
+        "id": "v4_build_well_deck",
+        "x": 3608,
+        "y": 252,
+        "w": 72,
+        "h": 16,
+        "active": true,
+        "woodDeck": true
+      },
+      {
+        "id": "v4_build_wcliff",
+        "x": 3576,
+        "y": 307,
+        "w": 32,
+        "h": 204,
+        "active": true,
+        "solidBlock": true,
+        "stoneArch": true
+      },
+      {
+        "id": "v4_build_basin",
+        "x": 3608,
+        "y": 456,
+        "w": 572,
+        "h": 55,
+        "active": true
+      },
+      {
+        "id": "v4_build_ecliff",
+        "x": 4180,
+        "y": 307,
+        "w": 36,
+        "h": 204,
+        "active": true,
+        "solidBlock": true,
+        "stoneArch": true
+      }
+    ],
+    "ladders": [
+      {
+        "id": "w6_lad_vault",
+        "x": 1950,
+        "y": 252,
+        "h": 134
+      },
+      {
+        "id": "w6_lad_secret",
+        "x": 2045,
+        "y": 338,
+        "h": 48
+      }
+    ],
+    "bridges": [
+      {
+        "id": "bridge_w6",
+        "x": 540,
+        "y": 252,
+        "w": 500,
+        "h": 16,
+        "platformId": "br_plat_w6_1",
+        "promptX": 498,
+        "promptY": 228,
+        "built": false
+      },
+      {
+        "id": "bridge_w6_2",
+        "x": 2100,
+        "y": 62,
+        "w": 500,
+        "h": 16,
+        "platformId": "br_plat_w6_2",
+        "promptX": 2058,
+        "promptY": 38,
+        "built": false
+      },
+      {
+        "id": "v4_build",
+        "x": 3680,
+        "y": 252,
+        "w": 500,
+        "h": 16,
+        "platformId": "br_plat_w6_3",
+        "promptX": 3638,
+        "promptY": 228,
+        "built": false
+      }
+    ],
+    "springs": [
+      {
+        "id": "sp_w6_vault_out",
+        "x": 2985,
+        "y": 374,
+        "w": 26,
+        "h": 12,
+        "power": -565,
+        "targetPlatform": "w6_grand_hall"
+      },
+      {
+        "id": "sp_w6_ascent1",
+        "x": 4755,
+        "y": 240,
+        "w": 26,
+        "h": 12,
+        "power": -615,
+        "targetPlatform": "w6_royal_mid"
+      },
+      {
+        "id": "sp_w6_ascent2",
+        "x": 4955,
+        "y": 60,
+        "w": 26,
+        "h": 12,
+        "power": -595,
+        "targetPlatform": "v4_sanctuary"
+      },
+      {
+        "id": "sp_bridge_w6_rescue",
+        "x": 486,
+        "y": 444,
+        "w": 26,
+        "h": 12,
+        "power": -648,
+        "targetPlatform": "bridge_w6_well_deck"
+      },
+      {
+        "id": "sp_v4_build_rescue",
+        "x": 3626,
+        "y": 444,
+        "w": 26,
+        "h": 12,
+        "power": -648,
+        "targetPlatform": "v4_build_well_deck"
+      }
+    ],
+    "gates": [
+      {
+        "id": "gate_w6_r1",
+        "x": 1550,
+        "y": 174,
+        "w": 28,
+        "h": 78,
+        "open": false
+      },
+      {
+        "id": "gate_w6_crate",
+        "x": 2383,
+        "y": 280,
+        "w": 28,
+        "h": 106,
+        "open": false
+      },
+      {
+        "id": "gate_w6_belcebu",
+        "x": 2559,
+        "y": 280,
+        "w": 28,
+        "h": 106,
+        "open": false
+      },
+      {
+        "id": "gate_w6_crown",
+        "x": 3320,
+        "y": 116,
+        "w": 30,
+        "h": 136,
+        "open": false
+      },
+      {
+        "id": "gate_w6_prism1",
+        "x": 3360,
+        "y": 116,
+        "w": 30,
+        "h": 136,
+        "open": false
+      },
+      {
+        "id": "gate_w6_final",
+        "x": 4695,
+        "y": 174,
+        "w": 28,
+        "h": 78,
+        "open": false
+      }
+    ],
+    "crates": [
+      {
+        "id": "cr_w6",
+        "x": 2230,
+        "y": 360,
+        "w": 26,
+        "h": 26,
+        "label": "6",
+        "minX": 2165,
+        "maxX": 2355
+      }
+    ],
+    "plates": [
+      {
+        "id": "pl_w6",
+        "x": 2315,
+        "y": 380,
+        "w": 36,
+        "h": 8,
+        "opensGate": "gate_w6_crate"
+      }
+    ],
+    "buriedSpots": [
+      {
+        "id": "dig_w6_relic",
+        "x": 1355,
+        "y": 242,
+        "spawnsItemId": "v4_relic",
+        "dug": false
+      }
+    ],
+    "tunnels": [
+      {
+        "id": "tunnel_w6",
+        "x": 2500,
+        "y": 376,
+        "exitX": 2625,
+        "opensGate": "gate_w6_belcebu",
+        "completed": false
+      }
+    ],
+    "carryItems": [
+      {
+        "id": "v4_relic",
+        "label": "14",
+        "color": "#63e6be",
+        "x": 1355,
+        "y": 228,
+        "buried": true
+      },
+      {
+        "id": "item_crown",
+        "label": "18",
+        "color": "#ffd24c",
+        "x": 2865,
+        "y": 364,
+        "buried": false
+      }
+    ],
+    "altars": [
+      {
+        "id": "v4_altar",
+        "x": 1465,
+        "y": 238,
+        "w": 38,
+        "h": 14,
+        "accepts": "v4_relic",
+        "label": "7×2",
+        "hudSlot": 3,
+        "opensGate": "gate_w6_r1"
+      },
+      {
+        "id": "altar_crown",
+        "x": 3215,
+        "y": 238,
+        "w": 38,
+        "h": 14,
+        "accepts": "item_crown",
+        "label": "3×6",
+        "hudSlot": 0,
+        "opensGate": "gate_w6_crown"
+      }
+    ],
+    "mirrors": [
+      {
+        "id": "mirror_w6",
+        "x": 2780,
+        "y": 62,
+        "state": 0,
+        "targetState": 2,
+        "promptLabel": "10÷5 = ?",
+        "beamToX": 3344,
+        "beamToY": 160,
+        "opensGate": "gate_w6_prism1",
+        "hudSlot": 1
+      },
+      {
+        "id": "mirror_w6_2",
+        "x": 4515,
+        "y": 160,
+        "state": 1,
+        "targetState": 3,
+        "promptLabel": "9÷3 = ?",
+        "beamToX": 4705,
+        "beamToY": 210,
+        "opensGate": "gate_w6_final",
+        "hudSlot": 2
+      }
+    ],
+    "memoryGroup": null,
+    "enemies": [
+      {
+        "id": "w6_en1",
+        "type": "patrol",
+        "x": 390,
+        "y": 234,
+        "w": 26,
+        "h": 18,
+        "minX": 340,
+        "maxX": 445,
+        "vx": 46
+      },
+      {
+        "id": "w6_en2",
+        "type": "chaser",
+        "x": 1230,
+        "y": 234,
+        "w": 26,
+        "h": 18,
+        "minX": 1165,
+        "maxX": 1285,
+        "vx": 62
+      },
+      {
+        "id": "w6_en3",
+        "type": "armored",
+        "x": 2170,
+        "y": 228,
+        "w": 32,
+        "h": 24,
+        "minX": 2080,
+        "maxX": 2280,
+        "vx": 46
+      },
+      {
+        "id": "w6_en4",
+        "type": "guardian",
+        "x": 3080,
+        "y": 224,
+        "w": 26,
+        "h": 28,
+        "minX": 3035,
+        "maxX": 3135,
+        "vx": 38
+      },
+      {
+        "id": "w6_en6",
+        "type": "armored",
+        "x": 4310,
+        "y": 228,
+        "w": 32,
+        "h": 24,
+        "minX": 4245,
+        "maxX": 4380,
+        "vx": -46
+      }
+    ],
+    "checkpoints": [
+      {
+        "id": "w6_cp1",
+        "x": 1650,
+        "y": 252
+      },
+      {
+        "id": "w6_cp2",
+        "x": 3440,
+        "y": 252
+      },
+      {
+        "id": "w6_cp3",
+        "x": 5015,
+        "y": -95
+      }
+    ],
+    "chest": {
+      "x": 2720,
+      "y": 314
+    },
+    "secretRoom": {
+      "x": 2085,
+      "y": 338,
+      "width": 950
+    },
+    "hearts": [
+      {
+        "id": "w6_h1",
+        "x": 2219,
+        "y": -78
+      },
+      {
+        "id": "w6_h2",
+        "x": 3774,
+        "y": 112
+      }
+    ],
+    "stars": [
+      {
+        "id": "w6_s1",
+        "x": 1732,
+        "y": 16
+      },
+      {
+        "id": "w6_s2",
+        "x": 2688,
+        "y": 314
+      },
+      {
+        "id": "w6_s3",
+        "x": 3849,
+        "y": 112
+      },
+      {
+        "id": "w6_s4",
+        "x": 4817,
+        "y": -10
+      }
+    ],
+    "coins": [
+      {
+        "x": 165,
+        "y": 226
+      },
+      {
+        "x": 285,
+        "y": 178
+      },
+      {
+        "x": 650,
+        "y": 220
+      },
+      {
+        "x": 720,
+        "y": 204
+      },
+      {
+        "x": 1235,
+        "y": 178
+      },
+      {
+        "x": 1820,
+        "y": 178
+      },
+      {
+        "x": 1935,
+        "y": 130
+      },
+      {
+        "x": 1820,
+        "y": 82
+      },
+      {
+        "x": 2210,
+        "y": 30
+      },
+      {
+        "x": 2280,
+        "y": 16
+      },
+      {
+        "x": 2818,
+        "y": 24
+      },
+      {
+        "x": 2450,
+        "y": 360
+      },
+      {
+        "x": 2998,
+        "y": 315
+      },
+      {
+        "x": 3770,
+        "y": 220
+      },
+      {
+        "x": 3840,
+        "y": 204
+      },
+      {
+        "x": 4355,
+        "y": 178
+      },
+      {
+        "x": 4768,
+        "y": 175
+      },
+      {
+        "x": 4968,
+        "y": -5
+      },
+      {
+        "x": 5210,
+        "y": -121
+      },
+      {
+        "x": 5280,
+        "y": -135
+      },
+      {
+        "x": 5350,
+        "y": -121
+      },
+      {
+        "id": "c_bridge_w6_step",
+        "x": 939,
+        "y": 170
+      },
+      {
+        "id": "c_bridge_w6_t1",
+        "x": 643,
+        "y": 112
+      },
+      {
+        "id": "c_bridge_w6_t2",
+        "x": 728,
+        "y": 100
+      },
+      {
+        "id": "c_bridge_w6_t3",
+        "x": 810,
+        "y": 112
+      },
+      {
+        "id": "c_bridge_w6_2_step",
+        "x": 2499,
+        "y": -20
+      },
+      {
+        "id": "c_w6b2_t1",
+        "x": 2299,
+        "y": -78
+      },
+      {
+        "id": "c_w6b2_t2",
+        "x": 2369,
+        "y": -78
+      },
+      {
+        "id": "c_v4_build_step",
+        "x": 4079,
+        "y": 170
+      },
+      {
+        "id": "c_w6b3_t1",
+        "x": 3919,
+        "y": 112
+      },
+      {
+        "id": "c_w6b3_t2",
+        "x": 3974,
+        "y": 112
+      }
+    ],
+    "signs": [
+      {
+        "x": 115,
+        "y": 252,
+        "text": "¡Toda tu familia te acompaña! Une sus habilidades para restaurar la Estrella Real."
+      },
+      {
+        "x": 1705,
+        "y": 252,
+        "text": "Salón Real: sube con Adri al vitral (10÷5) y baja a la bóveda por la Corona (3×6)."
+      },
+      {
+        "x": 5080,
+        "y": -95,
+        "text": "¡Has perseverado en los 6 Reinos! Los Reyes Magos te esperan en el Portal."
+      }
+    ],
+    "kingNPC": {
+      "king": "baltasar",
+      "x": 5440,
+      "y": -133
+    },
+    "portal": {
+      "x": 5545,
+      "y": -171,
+      "w": 54,
+      "h": 76,
+      "requiredFlags": [
+        "v4_altar",
+        "altar_crown",
+        "mirror_w6",
+        "mirror_w6_2",
+        "bridge_w6",
+        "bridge_w6_2",
+        "v4_build"
+      ]
+    }
+  }
+};
+
+const SFX = {
+  ctx: null,
+  play(f1, f2, dur = 0.11, type = "triangle") {
+    try {
+      if (!this.ctx) this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+      if (this.ctx.state === "suspended") this.ctx.resume();
+      const t = this.ctx.currentTime, o = this.ctx.createOscillator(), g = this.ctx.createGain();
+      o.type = type; o.frequency.setValueAtTime(f1, t);
+      if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + dur);
+      g.gain.setValueAtTime(0.08, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+      o.connect(g); g.connect(this.ctx.destination); o.start(t); o.stop(t + dur);
+    } catch (_) {}
+  }
+};
+
+const Graybox = {
+  cv: document.getElementById("game-canvas"), ctx: null,
+  miniCv: document.getElementById("minimap"), miniCtx: null,
+  wid: 1, viewW: 640, viewH: 380, cameraX: 0, cameraY: 0,
+  showGuides: true,
+  keys: { left: false, right: false, up: false, down: false, jump: false },
+  prevJump: false, lv: null, p: null, flags: {}, unlockedTeam: new Set(),
+  secret: null, particles: [], toastTimer: null,
+  accumulator: 0, lastTime: 0, worldTime: 0, won: false,
+
+  init() {
+    this.ctx = this.cv.getContext("2d");
+    this.miniCtx = this.miniCv.getContext("2d");
+    window.addEventListener("resize", () => this.resize());
+    this.resize();
+    this.bindInputs();
+    this.loadWorld(1);
+    this.lastTime = performance.now();
+    requestAnimationFrame(t => this.loop(t));
+  },
+
+  resize() {
+    const r = this.cv.getBoundingClientRect();
+    this.viewH = 380;
+    this.viewW = Math.max(380, Math.round(this.viewH * (r.width / Math.max(1, r.height))));
+    this.cv.width = this.viewW * 2; this.cv.height = this.viewH * 2;
+    const mr = this.miniCv.getBoundingClientRect();
+    this.miniCv.width = Math.max(300, Math.round(mr.width * 2));
+    this.miniCv.height = Math.max(60, Math.round(mr.height * 2));
+  },
+
+  loadWorld(wid) {
+    this.wid = wid;
+    document.querySelectorAll("#world-tabs button").forEach(b => b.classList.toggle("active", Number(b.dataset.w) === wid));
+    document.getElementById("victory-modal").classList.remove("open");
+    this.won = false;
+    this.lv = JSON.parse(JSON.stringify(ALL_SPECS[wid]));
+    (this.lv.crates || []).forEach(c => { c.vx = 0; c.vy = 0; c.latched = false; });
+    (this.lv.plates || []).forEach(p => { p.pressed = false; });
+    (this.lv.carryItems || []).forEach(i => { i.w = 20; i.h = 20; i.vx = 0; i.vy = 0; i.carried = false; i.placed = false; i.hiddenBuried = !!i.buried; });
+    (this.lv.altars || []).forEach(a => { a.solved = false; });
+    (this.lv.mirrors || []).forEach(m => { m.solved = false; });
+    if (this.lv.memoryGroup) { this.lv.memoryGroup.progress = 0; this.lv.memoryGroup.switches.forEach(s => s.lit = false); }
+    this.lv.coins.forEach(c => { c.taken = false; });
+    this.lv.stars.forEach(s => { s.taken = false; });
+    this.lv.hearts.forEach(h => { h.taken = false; });
+    this.lv.checkpoints.forEach(c => { c.active = false; });
+    this.lv.signs.forEach(s => { s._shown = false; });
+    this.lv.chest.opened = false;
+    this.lv.enemies.forEach(e => { e.hp = e.type === "armored" || e.type === "guardian" ? 2 : 1; e.stunTimer = 0; });
+    this.flags = {};
+    this.unlockedTeam = wid >= 2 ? new Set(["paloma", "papa", "adri", "belcebu"]) : new Set();
+    this.secret = { ...this.lv.secretRoom, base: this.lv.width + 1800, inside: false, built: false, claimed: false };
+    this.p = {
+      x: 64, y: this.lv.groundY - 44, w: 26, h: 44, baseH: 44,
+      vx: 0, vy: 0, facingLeft: false, onGround: false, onLadder: false,
+      coyoteTimer: 0, jumpBuffer: 0, jumpsLeft: 2,
+      jumpCutApplied: false, manualJump: false, carryingItem: null,
+      spawnX: 64, spawnY: this.lv.groundY - 44,
+      coins: 0, stars: 0, hp: 5, invuln: 0, squashX: 1, squashY: 1
+    };
+    this.cameraX = 0; this.cameraY = 0;
+    this.syncHUD();
+    this.toast(`Mundo ${wid}: ${this.lv.name}`);
+  },
+
+  toast(msg) {
+    const el = document.getElementById("toast");
+    el.textContent = msg; el.classList.add("show");
+    clearTimeout(this.toastTimer);
+    this.toastTimer = setTimeout(() => el.classList.remove("show"), 2600);
+  },
+
+  bindInputs() {
+    window.addEventListener("keydown", e => {
+      if (e.code === "ArrowLeft" || e.code === "KeyA") this.keys.left = true;
+      if (e.code === "ArrowRight" || e.code === "KeyD") this.keys.right = true;
+      if (e.code === "ArrowUp" || e.code === "KeyW") this.keys.up = true;
+      if (e.code === "ArrowDown" || e.code === "KeyS") this.keys.down = true;
+      if (e.code === "Space" || e.code === "ArrowUp" || e.code === "KeyW") { e.preventDefault(); this.keys.jump = true; }
+      if (!e.repeat) {
+        if (e.code === "KeyE" || e.code === "KeyF" || e.code === "Enter") { e.preventDefault(); this.contextAction(); }
+        if (e.code === "Digit1") this.triggerCompanion("paloma");
+        if (e.code === "Digit2") this.triggerCompanion("papa");
+        if (e.code === "Digit3") this.triggerCompanion("adri");
+        if (e.code === "Digit4") this.triggerCompanion("belcebu");
+        if (e.code === "KeyG") { this.showGuides = !this.showGuides; document.getElementById("btn-guides").classList.toggle("active", this.showGuides); }
+        if (e.code === "KeyR") this.loadWorld(this.wid);
+      }
+    });
+    window.addEventListener("keyup", e => {
+      if (e.code === "ArrowLeft" || e.code === "KeyA") this.keys.left = false;
+      if (e.code === "ArrowRight" || e.code === "KeyD") this.keys.right = false;
+      if (e.code === "ArrowUp" || e.code === "KeyW") this.keys.up = false;
+      if (e.code === "ArrowDown" || e.code === "KeyS") this.keys.down = false;
+      if (e.code === "Space" || e.code === "ArrowUp" || e.code === "KeyW") this.keys.jump = false;
+    });
+    document.querySelectorAll("#world-tabs button").forEach(b => b.onclick = () => this.loadWorld(Number(b.dataset.w)));
+    document.getElementById("btn-guides").onclick = () => { this.showGuides = !this.showGuides; document.getElementById("btn-guides").classList.toggle("active", this.showGuides); };
+    document.getElementById("btn-reset").onclick = () => this.loadWorld(this.wid);
+    const bindPad = (id, key) => {
+      const b = document.getElementById(id);
+      b.onpointerdown = e => { e.preventDefault(); b.setPointerCapture(e.pointerId); this.keys[key] = true; };
+      b.onpointerup = b.onpointercancel = () => { this.keys[key] = false; };
+    };
+    bindPad("t-left", "left"); bindPad("t-right", "right"); bindPad("t-up", "up"); bindPad("t-down", "down"); bindPad("t-jump", "jump");
+    document.getElementById("t-act").onpointerdown = e => { e.preventDefault(); this.contextAction(); };
+    ["paloma", "papa", "adri", "belcebu"].forEach(c => document.getElementById("dock-" + c).onclick = () => this.triggerCompanion(c));
+  },
+
+  aabb(x1, y1, w1, h1, x2, y2, w2, h2) { return x1 < x2 + w2 && x1 + w1 > x2 && y1 < y2 + h2 && y1 + h1 > y2; },
+
+  nearbyChallenge() {
+    const p = this.p, lv = this.lv, cx = p.x + p.w / 2;
+    if (this.secret.inside) return null;
+    const br = lv.bridges.find(b => !b.built && Math.abs(cx - b.promptX) < 92 && Math.abs(p.y + p.h - b.y) < 65);
+    if (br) return { comp: "papa" };
+    const dig = lv.buriedSpots.find(d => !d.dug && Math.abs(cx - d.x) < 120 && Math.abs(p.y + p.h - d.y) < 65);
+    if (dig) return { comp: "paloma" };
+    const tun = lv.tunnels.find(t => !t.completed && Math.abs(cx - t.x) < 92 && Math.abs(p.y + p.h - t.y) < 65);
+    if (tun) return { comp: "belcebu" };
+    const inv = lv.platforms.find(pl => pl.invisible && Math.abs(cx - (pl.x + pl.w / 2)) < 200 && Math.abs(p.y + p.h - pl.y) < 110);
+    if (inv) return { comp: "adri" };
+    return null;
+  },
+
+  triggerCompanion(comp) {
+    if (!this.unlockedTeam.has(comp)) {
+      const ch = this.nearbyChallenge();
+      if (ch && ch.comp === comp) this.unlockedTeam.add(comp); else return;
+    }
+    const p = this.p, lv = this.lv, cx = p.x + p.w / 2;
+    if (comp === "papa") {
+      const br = lv.bridges.find(b => !b.built && Math.abs(cx - b.promptX) < 95 && Math.abs(p.y + p.h - b.y) < 65);
+      if (br) { br.built = true; const pl = lv.platforms.find(q => q.id === br.platformId); if (pl) pl.active = true; this.flags[br.id] = true; SFX.play(392, 784, 0.2, "square"); this.toast("¡Puente construido por Papá!"); }
+    } else if (comp === "paloma") {
+      const dig = lv.buriedSpots.find(d => !d.dug && Math.abs(cx - d.x) < 125 && Math.abs(p.y + p.h - d.y) < 65);
+      if (dig) { dig.dug = true; const it = lv.carryItems.find(i => i.id === dig.spawnsItemId); if (it) { it.hiddenBuried = false; it.y = dig.y - 28; it.vy = -205; } SFX.play(523, 1046, 0.2); this.toast("¡Paloma desenterró el número!"); }
+    } else if (comp === "adri") {
+      const inv = lv.platforms.find(pl => pl.invisible && Math.abs(cx - (pl.x + pl.w / 2)) < 220 && Math.abs(p.y + p.h - pl.y) < 110);
+      if (inv) { lv.platforms.forEach(q => { if (q.invisible && Math.abs(q.x - inv.x) < 240 && Math.abs(q.y - inv.y) < 125) q.invisible = false; }); SFX.play(587, 1174, 0.2, "sine"); this.toast("¡Adri reveló el camino mágico!"); }
+    } else if (comp === "belcebu") {
+      const tun = lv.tunnels.find(t => !t.completed && Math.abs(cx - t.x) < 95 && Math.abs(p.y + p.h - t.y) < 65);
+      if (tun) { tun.completed = true; const g = lv.gates.find(gt => gt.id === tun.opensGate); if (g) g.open = true; this.flags[tun.id] = true; SFX.play(440, 880, 0.2, "sawtooth"); this.toast("¡Belcebú cruzó el túnel y abrió la puerta!"); }
+    }
+  },
+
+  evalContext() {
+    const p = this.p, lv = this.lv, cx = p.x + p.w / 2, cy = p.y + p.h / 2, s = this.secret;
+    if (!p.carryingItem) {
+      const sx = s.inside ? s.base + 85 : s.x, sy = s.inside ? lv.groundY : s.y;
+      if (Math.abs(cx - sx) < 44 && Math.abs(p.y + p.h - sy) < 32) return { type: s.inside ? "secret_exit" : "secret_enter", label: s.inside ? "SALIR [E]" : "CUEVA [E]" };
+    }
+    if (p.carryingItem) {
+      const a = lv.altars.find(q => !q.solved && Math.abs(cx - (q.x + q.w / 2)) < 48 && Math.abs(cy - q.y) < 56);
+      if (a) return { type: "place", target: a, label: `COLOCAR EN ${a.label}` };
+    }
+    if (!p.carryingItem && !s.inside) {
+      const it = lv.carryItems.find(i => !i.placed && !i.hiddenBuried && Math.abs(cx - (i.x + 10)) < 42 && Math.abs(cy - (i.y + 10)) < 48);
+      if (it) return { type: "pickup", target: it, label: `TOMAR [${it.label}]` };
+      const m = (lv.mirrors || []).find(q => Math.abs(cx - q.x) < 46 && Math.abs(cy - (q.y - 16)) < 48);
+      if (m) return { type: "mirror", target: m, label: `GIRAR PRISMA (${m.state})` };
+      if (lv.memoryGroup && !this.flags[lv.memoryGroup.flagId]) {
+        const sw = lv.memoryGroup.switches.find(q => !q.lit && Math.abs(cx - q.x) < 38 && Math.abs(cy - (q.y - 14)) < 44);
+        if (sw) return { type: "rune", target: sw, label: `RUNA [${sw.label}]` };
+      }
+    }
+    if (p.carryingItem) return { type: "drop", label: "SOLTAR [E]" };
+    return null;
+  },
+
+  contextAction() {
+    const act = this.evalContext(), p = this.p, lv = this.lv, s = this.secret;
+    if (!act) {
+      const ch = this.nearbyChallenge();
+      if (ch) { this.unlockedTeam.add(ch.comp); this.triggerCompanion(ch.comp); }
+      return;
+    }
+    if (act.type === "secret_enter") {
+      s.returnX = p.x; s.returnY = p.y; s.inside = true;
+      if (!s.built) {
+        s.built = true; const gy = lv.groundY;
+        lv.platforms.push({ id: "sec_fl", x: s.base, y: gy, w: s.width, h: 55, active: true }, { id: "sec_1", x: s.base + 280, y: gy - 48, w: 130, h: 18, active: true }, { id: "sec_2", x: s.base + 480, y: gy - 96, w: 160, h: 18, active: true });
+      }
+      p.x = s.base + 90; p.y = lv.groundY - p.h; p.vx = p.vy = 0; return;
+    }
+    if (act.type === "secret_exit") { s.inside = false; p.x = s.returnX; p.y = s.returnY; p.vx = p.vy = 0; return; }
+    if (act.type === "pickup") { act.target.carried = true; p.carryingItem = act.target; SFX.play(660, 990, 0.1); }
+    else if (act.type === "drop") { const it = p.carryingItem; it.carried = false; it.x = p.x + 20; it.y = p.y + 12; it.vy = -60; p.carryingItem = null; }
+    else if (act.type === "place") {
+      const a = act.target, it = p.carryingItem;
+      if (a.accepts === it.id) {
+        it.carried = false; it.placed = true; it.x = a.x + 9; it.y = a.y - 20; p.carryingItem = null;
+        a.solved = true; this.flags[a.id] = true;
+        if (a.opensGate) { const g = lv.gates.find(gt => gt.id === a.opensGate); if (g) g.open = true; }
+        SFX.play(523, 1046, 0.25, "square"); this.toast(`¡${a.label} resuelto! Se abre el camino.`);
+      } else this.toast(`Este pedestal pide ${a.label}`);
+    } else if (act.type === "mirror") {
+      const m = act.target;
+      m.state = (m.state + 1) % 4;
+      if (m.state === m.targetState) {
+        m.solved = true; this.flags[m.id] = true;
+        if (m.opensGate) { const g = lv.gates.find(gt => gt.id === m.opensGate); if (g) g.open = true; }
+        SFX.play(523, 1046, 0.25); this.toast(`¡Prisma alineado en ${m.state}!`);
+      } else { m.solved = false; SFX.play(440, 520, 0.08); }
+    } else if (act.type === "rune") {
+      const mg = lv.memoryGroup, sw = act.target;
+      if (sw.id === mg.order[mg.progress]) {
+        sw.lit = true; mg.progress++; SFX.play(587, 880, 0.12);
+        if (mg.progress >= mg.order.length) {
+          this.flags[mg.flagId] = true;
+          if (mg.opensGate) { const g = lv.gates.find(gt => gt.id === mg.opensGate); if (g) g.open = true; }
+          this.toast("¡Secuencia de runas completada!");
+        }
+      } else { mg.progress = 0; mg.switches.forEach(q => q.lit = false); this.toast("Orden reiniciado: " + mg.promptLabel); }
+    }
+  },
+
+  syncHUD() {
+    const lv = this.lv, p = this.p;
+    const req = lv.portal.requiredFlags;
+    const done = req.filter(f => !!this.flags[f]).length;
+    document.getElementById("stat-obj").textContent = `${done}/${req.length}`;
+    document.getElementById("stat-stars").textContent = `${p.stars}/${lv.stars.length}`;
+    document.getElementById("stat-coins").textContent = p.coins;
+    document.getElementById("stat-hp").textContent = `${p.hp}/5`;
+    const ch = this.nearbyChallenge();
+    if (ch && !this.unlockedTeam.has(ch.comp)) this.unlockedTeam.add(ch.comp);
+    ["paloma", "papa", "adri", "belcebu"].forEach(c => {
+      const btn = document.getElementById("dock-" + c);
+      btn.classList.toggle("locked", !this.unlockedTeam.has(c));
+      btn.classList.toggle("hinted", ch?.comp === c);
+    });
+    const act = this.evalContext();
+    document.getElementById("t-act").textContent = act ? act.label : (ch ? `LLAMAR ${ch.comp.toUpperCase()}` : "ACCIÓN [E]");
+  },
+
+  update(dt) {
+    if (this.won) return;
+    this.worldTime += dt;
+    const p = this.p, lv = this.lv, s = this.secret;
+    lv.platforms.forEach(pl => {
+      pl.dx = 0;
+      if (pl.active && pl.moving && pl.baseX !== undefined) {
+        const prev = pl.x; pl.x = pl.baseX + Math.sin(this.worldTime * pl.speed) * pl.range; pl.dx = pl.x - prev;
+      }
+    });
+
+    const touchingLadder = lv.ladders.find(ld => Math.abs((p.x + p.w / 2) - (ld.x + 10)) < 22 && (p.y + p.h) >= ld.y - 4 && p.y <= ld.y + ld.h);
+    p.onLadder = !!(touchingLadder && (p.y + p.h > touchingLadder.y + 5 || this.keys.down) && (this.keys.up || this.keys.down || this.keys.jump || p.onLadder) && (!(this.keys.left || this.keys.right) || this.keys.up || this.keys.down || this.keys.jump));
+
+    const moveDir = (this.keys.right ? 1 : 0) - (this.keys.left ? 1 : 0);
+    const maxSpeed = this.keys.down && p.onGround && !p.onLadder ? 80 : (p.carryingItem ? 172 : 202);
+    p.h = (this.keys.down && p.onGround && !p.onLadder) ? 26 : 44;
+    const targetVx = moveDir * maxSpeed;
+    const accel = p.onGround ? (moveDir !== 0 ? 1620 : 1920) : 1220;
+    if (p.vx < targetVx) p.vx = Math.min(targetVx, p.vx + accel * dt);
+    else if (p.vx > targetVx) p.vx = Math.max(targetVx, p.vx - accel * dt);
+    if (moveDir === 0 && !p.onGround) p.vx *= 0.85;
+    if (moveDir < 0) p.facingLeft = true;
+    if (moveDir > 0) p.facingLeft = false;
+
+    const jumpJustPressed = this.keys.jump && !this.prevJump;
+    this.prevJump = this.keys.jump;
+    if (jumpJustPressed) p.jumpBuffer = 0.10; else if (p.jumpBuffer > 0) p.jumpBuffer -= dt;
+    if (p.onGround) { p.coyoteTimer = 0.10; p.manualJump = false; p.jumpsLeft = 2; } else if (p.coyoteTimer > 0) p.coyoteTimer -= dt;
+
+    if (p.onLadder && touchingLadder) {
+      p.x = touchingLadder.x + 10 - p.w / 2; p.vx = 0;
+      p.vy = this.keys.down ? 115 : (this.keys.jump || this.keys.up) ? -125 : 0;
+      if (this.keys.down && p.y + p.h >= touchingLadder.y + touchingLadder.h) { p.y = touchingLadder.y + touchingLadder.h - p.h; p.vy = 0; p.onLadder = false; }
+      if (p.y + p.h <= touchingLadder.y + 4 && (this.keys.jump || this.keys.up)) { p.y = touchingLadder.y - p.h; p.vy = 0; p.onGround = true; p.onLadder = false; }
+    } else {
+      const baseV = this.wid >= 5 ? -395 : -378;
+      if (p.jumpBuffer > 0) {
+        if (p.coyoteTimer > 0) { p.vy = baseV; p.onGround = false; p.coyoteTimer = 0; p.jumpBuffer = 0; p.jumpsLeft = 1; p.jumpCutApplied = false; p.manualJump = true; SFX.play(290, 560, 0.12, "square"); }
+        else if (p.jumpsLeft > 0) { p.vy = baseV * 0.91; p.jumpsLeft = 0; p.jumpBuffer = 0; p.jumpCutApplied = false; p.manualJump = true; SFX.play(360, 680, 0.12, "square"); }
+      }
+      if (!this.keys.jump && p.vy < 0 && !p.jumpCutApplied && p.manualJump && !p.onLadder) { p.vy *= 0.45; p.jumpCutApplied = true; }
+      const gliding = this.wid >= 4 && this.keys.jump && p.vy > 45 && !p.onGround;
+      p.vy = Math.min(gliding ? 135 : 540, p.vy + (gliding ? 320 : 940) * dt);
+    }
+
+    p.x += p.vx * dt;
+    lv.platforms.forEach(pl => {
+      if (!pl.solidBlock || !pl.active) return;
+      if (this.aabb(p.x, p.y, p.w, p.h, pl.x, pl.y, pl.w, pl.h)) { p.x = p.vx > 0 ? pl.x - p.w : pl.x + pl.w; p.vx = 0; }
+    });
+    lv.gates.forEach(gt => {
+      if (!gt.open && this.aabb(p.x, p.y, p.w, p.h, gt.x, gt.y, gt.w, gt.h)) { p.x = (p.x + p.w / 2 < gt.x + gt.w / 2) ? gt.x - p.w : gt.x + gt.w; p.vx = 0; }
+    });
+    (lv.crates || []).forEach(cr => {
+      if (!cr.latched && this.aabb(p.x, p.y + 4, p.w, p.h - 6, cr.x, cr.y, cr.w, cr.h)) {
+        if (p.vx > 0 && p.x < cr.x) { cr.x = Math.min(cr.maxX ?? lv.width, cr.x + 95 * dt); p.x = cr.x - p.w; }
+        else if (p.vx < 0 && p.x > cr.x) { cr.x = Math.max(cr.minX ?? 0, cr.x - 95 * dt); p.x = cr.x + cr.w; }
+      }
+    });
+
+    const prevBottom = p.y + p.h;
+    p.y += p.vy * dt; p.onGround = false;
+    for (const pl of lv.platforms) {
+      if (!pl.active || pl.invisible) continue;
+      if (pl.solidBlock) {
+        if (this.aabb(p.x, p.y, p.w, p.h, pl.x, pl.y, pl.w, pl.h)) {
+          if (p.vy >= 0 && prevBottom <= pl.y + 8) { p.y = pl.y - p.h; p.vy = 0; p.onGround = true; }
+          else if (p.vy < 0) { p.y = pl.y + pl.h; p.vy = 0; }
+        }
+        continue;
+      }
+      if (p.x + p.w - 4 <= pl.x || p.x + 4 >= pl.x + pl.w) continue;
+      if (p.onLadder && touchingLadder && this.keys.down && pl.y >= touchingLadder.y - 5 && pl.y < touchingLadder.y + touchingLadder.h - 5) continue;
+      if (p.vy >= 0 && prevBottom <= pl.y + 11 && (p.y + p.h) >= pl.y) {
+        p.y = pl.y - p.h; p.vy = 0; p.onGround = true; if (pl.dx) p.x += pl.dx; break;
+      }
+    }
+
+    (lv.crates || []).forEach(cr => {
+      if ((p.x + p.w - 3 > cr.x) && (p.x + 3 < cr.x + cr.w) && p.vy >= 0 && prevBottom <= cr.y + 9 && (p.y + p.h) >= cr.y) { p.y = cr.y - p.h; p.vy = 0; p.onGround = true; }
+    });
+    (lv.plates || []).forEach(plate => {
+      const was = plate.pressed;
+      plate.pressed = lv.crates.some(cr => Math.abs((cr.x + cr.w / 2) - (plate.x + plate.w / 2)) < 22 && Math.abs((cr.y + cr.h) - (plate.y + 6)) < 14);
+      if (plate.pressed && !was) {
+        const box = lv.crates.find(cr => Math.abs((cr.x + cr.w / 2) - (plate.x + plate.w / 2)) < 22);
+        if (box) { box.x = plate.x + 5; box.latched = true; }
+        const g = lv.gates.find(gt => gt.id === plate.opensGate); if (g) g.open = true;
+      }
+    });
+    (lv.carryItems || []).forEach(it => {
+      if (it.hiddenBuried || it.placed) return;
+      if (it.carried && p.carryingItem === it) { it.x = p.x + 10; it.y = p.y - 14; it.vy = 0; }
+      else {
+        it.vy = Math.min(420, (it.vy || 0) + 820 * dt); it.y += it.vy * dt;
+        for (const pl of lv.platforms) {
+          if (!pl.active || pl.solidBlock || pl.invisible) continue;
+          if (it.x + 18 > pl.x && it.x < pl.x + pl.w && it.y + 20 >= pl.y && it.y + 20 <= pl.y + 16 && it.vy >= 0) { it.y = pl.y - 20; it.vy = 0; }
+        }
+      }
+    });
+
+    if (p.y > lv.deathY) { p.x = p.spawnX; p.y = p.spawnY - 10; p.vx = 0; p.vy = -110; p.hp = 5; }
+    lv.springs.forEach(sp => {
+      if (this.aabb(p.x, p.y, p.w, p.h, sp.x, sp.y - 4, sp.w, sp.h + 4) && p.vy >= 0) { p.vy = -Math.abs(sp.power); p.onGround = false; p.jumpsLeft = 1; SFX.play(260, 720, 0.16); }
+    });
+    lv.coins.forEach(c => { if (!c.taken && this.aabb(p.x, p.y, p.w, p.h, c.x - 9, c.y - 9, 18, 18)) { c.taken = true; p.coins++; } });
+    lv.stars.forEach(st => { if (!st.taken && this.aabb(p.x, p.y, p.w, p.h, st.x - 12, st.y - 12, 24, 24)) { st.taken = true; p.stars++; SFX.play(523, 1046, 0.2); } });
+    lv.checkpoints.forEach(cp => { if (!cp.active && Math.abs((p.x + 13) - cp.x) < 28 && Math.abs(p.y + p.h - cp.y) < 55) { cp.active = true; p.spawnX = cp.x - 12; p.spawnY = cp.y - 48; } });
+
+    const portalReady = lv.portal.requiredFlags.every(f => !!this.flags[f]);
+    if (!s.inside && portalReady && this.aabb(p.x, p.y, p.w, p.h, lv.portal.x - 14, lv.portal.y, lv.portal.w + 20, lv.portal.h)) {
+      this.won = true;
+      document.getElementById("victory-title").textContent = `¡Mundo ${this.wid}: ${lv.name} superado!`;
+      document.getElementById("victory-summary").textContent = `Estrellas opcionales: ${p.stars}/${lv.stars.length} · Monedas: ${p.coins}`;
+      document.getElementById("victory-modal").classList.add("open");
+    }
+
+    if (s.inside) {
+      this.cameraX = Math.max(s.base, Math.min(s.base + s.width - this.viewW, p.x - this.viewW * 0.36));
+      this.cameraY = 0;
+    } else {
+      const tc = Math.max(0, Math.min(lv.width - this.viewW, p.x - this.viewW * 0.36 + (p.facingLeft ? -35 : 55)));
+      this.cameraX += (tc - this.cameraX) * Math.min(1, dt * 7.5);
+      const sy = p.y + p.h / 2 + 40 - this.cameraY;
+      let ty = this.cameraY;
+      if (sy < this.viewH * 0.34) ty += sy - this.viewH * 0.34;
+      else if (sy > this.viewH * 0.68) ty += sy - this.viewH * 0.68;
+      this.cameraY += (Math.max(lv.verticalTop, Math.min(lv.cameraBottom, ty)) - this.cameraY) * Math.min(1, dt * 8);
+      const reg = lv.regions.find(r => p.x >= r.x1 && p.x < r.x2) || lv.regions[lv.regions.length - 1];
+      document.getElementById("region-indicator").textContent = `${reg.name} — ${reg.kishotenketsu || reg.emotion || ""}`;
+    }
+    this.syncHUD();
+  },
+
+  render() {
+    const ctx = this.ctx, lv = this.lv, p = this.p, w = this.viewW, h = this.viewH;
+    ctx.setTransform(2, 0, 0, 2, 0, 0);
+    ctx.fillStyle = "#11172b"; ctx.fillRect(0, 0, w, h);
+    ctx.save();
+    ctx.translate(-Math.round(this.cameraX), 40 - Math.round(this.cameraY));
+
+    if (!this.secret.inside) {
+      lv.regions.forEach(r => {
+        ctx.fillStyle = r.tint || "rgba(255,255,255,0.03)";
+        ctx.fillRect(r.x1, -550, r.x2 - r.x1, 1100);
+        ctx.strokeStyle = "rgba(255,255,255,0.12)"; ctx.setLineDash([6, 6]);
+        ctx.beginPath(); ctx.moveTo(r.x1, -550); ctx.lineTo(r.x1, 550); ctx.stroke(); ctx.setLineDash([]);
+      });
+    }
+
+    lv.platforms.forEach(pl => {
+      if (pl.invisible) { ctx.strokeStyle = "#c084fc"; ctx.setLineDash([4, 4]); ctx.strokeRect(pl.x, pl.y, pl.w, pl.h); ctx.setLineDash([]); return; }
+      if (!pl.active) { ctx.strokeStyle = "#4dabf7"; ctx.setLineDash([5, 5]); ctx.strokeRect(pl.x, pl.y, pl.w, 16); ctx.setLineDash([]); return; }
+      ctx.fillStyle = pl.solidBlock ? "#2d3554" : "#30496e"; ctx.fillRect(pl.x, pl.y, pl.w, pl.h);
+      ctx.fillStyle = pl.solidBlock ? "#64748b" : "#42c985"; ctx.fillRect(pl.x, pl.y, pl.w, 4);
+    });
+    lv.bridges.forEach(br => { if (br.built) { ctx.fillStyle = "#9c6631"; ctx.fillRect(br.x, br.y, br.w, 14); } });
+    lv.ladders.forEach(ld => { ctx.fillStyle = "rgba(234,179,8,0.45)"; ctx.fillRect(ld.x, ld.y, 20, ld.h); });
+    lv.gates.forEach(gt => { if (!gt.open) { ctx.fillStyle = "#991b1b"; ctx.fillRect(gt.x, gt.y, gt.w, gt.h); } });
+    (lv.crates || []).forEach(cr => { ctx.fillStyle = "#d97706"; ctx.fillRect(cr.x, cr.y, cr.w, cr.h); });
+    (lv.plates || []).forEach(pl => { ctx.fillStyle = pl.pressed ? "#42c985" : "#f0645a"; ctx.fillRect(pl.x, pl.y, pl.w, pl.h); });
+    lv.springs.forEach(sp => { ctx.fillStyle = "#fde047"; ctx.fillRect(sp.x, sp.y, sp.w, sp.h); });
+    ctx.textAlign = "center"; ctx.font = "bold 10px system-ui";
+    (lv.altars || []).forEach(a => { ctx.fillStyle = a.solved ? "#15803d" : "#4c1d95"; ctx.fillRect(a.x, a.y, a.w, a.h); ctx.fillStyle = "#fff"; ctx.fillText(a.label, a.x + 19, a.y - 4); });
+    (lv.mirrors || []).forEach(m => { ctx.fillStyle = m.solved ? "#42c985" : "#38bdf8"; ctx.fillRect(m.x - 10, m.y - 28, 20, 28); ctx.fillStyle = "#fff"; ctx.fillText((m.promptLabel || "") + " [" + m.state + "]", m.x, m.y - 34); });
+    if (lv.memoryGroup) lv.memoryGroup.switches.forEach(sw => { ctx.fillStyle = sw.lit ? "#42c985" : "#a855f7"; ctx.fillRect(sw.x - 12, sw.y - 26, 24, 26); ctx.fillStyle = "#fff"; ctx.fillText(sw.label, sw.x, sw.y - 10); });
+    (lv.carryItems || []).forEach(it => { if (!it.hiddenBuried) { ctx.fillStyle = it.color; ctx.fillRect(it.x, it.y, 20, 20); ctx.fillStyle = "#090b14"; ctx.fillText(it.label, it.x + 10, it.y + 14); } });
+    lv.coins.forEach(c => { if (!c.taken) { ctx.fillStyle = "#ffd24c"; ctx.beginPath(); ctx.arc(c.x, c.y, 4.5, 0, 7); ctx.fill(); } });
+    lv.stars.forEach(st => { if (!st.taken) { ctx.fillStyle = "#fde047"; ctx.beginPath(); ctx.arc(st.x, st.y, 9, 0, 7); ctx.fill(); } });
+    const portalReady = lv.portal.requiredFlags.every(f => !!this.flags[f]);
+    ctx.fillStyle = portalReady ? "#42c985" : "#475569"; ctx.fillRect(lv.portal.x, lv.portal.y, lv.portal.w, lv.portal.h);
+    ctx.fillStyle = "#f8fafc"; ctx.fillRect(p.x, p.y, p.w, p.h);
+    ctx.restore();
+
+    // Minimap
+    const mc = this.miniCtx, mw = this.miniCv.width, mh = this.miniCv.height, sx = mw / lv.width;
+    mc.clearRect(0, 0, mw, mh);
+    const mapY = y => ((y + 420) / 880) * mh;
+    lv.platforms.forEach(pl => { if (pl.solidBlock && pl.h > 150) return; mc.fillStyle = pl.invisible ? "#c084fc" : "#42c985"; mc.fillRect(pl.x * sx, mapY(pl.y), Math.max(2, pl.w * sx), 3); });
+    mc.fillStyle = "#fff"; mc.fillRect(p.x * sx - 3, mapY(p.y) - 4, 6, 8);
+  },
+
+  loop(now) {
+    const dt = Math.min(0.05, Math.max(0, (now - this.lastTime) / 1000));
+    this.lastTime = now; this.accumulator += dt;
+    while (this.accumulator >= 1 / 120) { this.accumulator -= 1 / 120; this.update(1 / 120); }
+    this.render();
+    requestAnimationFrame(t => this.loop(t));
+  }
+};
+Graybox.init();
+</script>
+</body>
+</html>

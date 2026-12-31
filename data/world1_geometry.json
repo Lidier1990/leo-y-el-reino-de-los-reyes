@@ -1,0 +1,1164 @@
+{
+  "id": 1,
+  "version": "7.0-redesign-w1",
+  "name": "Valle de los Números",
+  "king": "melchor",
+  "width": 5415,
+  "groundY": 252,
+  "deathY": 606,
+  "cameraBottom": 346,
+  "verticalTop": -340,
+  "regions": [
+    {
+      "id": "R1",
+      "name": "1 · Pradera del Despertar",
+      "x1": 0,
+      "x2": 800,
+      "emotion": "Curiosidad y primer salto",
+      "kishotenketsu": "Ki (Introducción)"
+    },
+    {
+      "id": "R2",
+      "name": "2 · Barranco de Papá",
+      "x1": 800,
+      "x2": 1465,
+      "emotion": "Confianza y cooperación",
+      "kishotenketsu": "Ki → Shō"
+    },
+    {
+      "id": "R3",
+      "name": "3 · Jardín de Paloma",
+      "x1": 1465,
+      "x2": 2235,
+      "emotion": "Exploración y olfato",
+      "kishotenketsu": "Shō (Desarrollo)"
+    },
+    {
+      "id": "R4",
+      "name": "4 · Gruta Sonora y Belcebú",
+      "x1": 2235,
+      "x2": 3010,
+      "emotion": "Sorpresa subterránea y géiser",
+      "kishotenketsu": "Ten (Giro)"
+    },
+    {
+      "id": "R5",
+      "name": "5 · Sendero Mágico de Adri",
+      "x1": 3010,
+      "x2": 3945,
+      "emotion": "Asombro en las alturas",
+      "kishotenketsu": "Ten → Ketsu"
+    },
+    {
+      "id": "R6",
+      "name": "6 · Gran Ascenso Real",
+      "x1": 3945,
+      "x2": 4910,
+      "emotion": "Dominio y fluidez",
+      "kishotenketsu": "Ketsu (Clímax)"
+    },
+    {
+      "id": "R7",
+      "name": "7 · Santuario de Melchor",
+      "x1": 4910,
+      "x2": 5415,
+      "emotion": "Celebración sin trabas",
+      "kishotenketsu": "Celebración"
+    }
+  ],
+  "platforms": [
+    {
+      "id": "pl_r1_ground",
+      "x": 0,
+      "y": 252,
+      "w": 800,
+      "h": 55,
+      "active": true
+    },
+    {
+      "id": "pl_r1_step1",
+      "x": 195,
+      "y": 210,
+      "w": 105,
+      "h": 18,
+      "active": true
+    },
+    {
+      "id": "pl_r1_step2",
+      "x": 335,
+      "y": 168,
+      "w": 140,
+      "h": 18,
+      "active": true
+    },
+    {
+      "id": "pl_r1_lookout",
+      "x": 350,
+      "y": 8,
+      "w": 160,
+      "h": 18,
+      "active": true
+    },
+    {
+      "id": "pl_r1_drop",
+      "x": 515,
+      "y": 168,
+      "w": 105,
+      "h": 18,
+      "active": true
+    },
+    {
+      "id": "pl_r1_arch",
+      "x": 730,
+      "y": -900,
+      "w": 48,
+      "h": 1074,
+      "active": true,
+      "solidBlock": true,
+      "stoneArch": true
+    },
+    {
+      "id": "pl_r2_west",
+      "x": 800,
+      "y": 252,
+      "w": 93,
+      "h": 55,
+      "active": true
+    },
+    {
+      "id": "br_plat_1",
+      "x": 965,
+      "y": 252,
+      "w": 500,
+      "h": 55,
+      "active": false
+    },
+    {
+      "id": "pl_r3_ground",
+      "x": 1465,
+      "y": 252,
+      "w": 535,
+      "h": 55,
+      "active": true
+    },
+    {
+      "id": "pl_r3_terrace1",
+      "x": 1580,
+      "y": 206,
+      "w": 105,
+      "h": 18,
+      "active": true
+    },
+    {
+      "id": "pl_r3_terrace2",
+      "x": 1715,
+      "y": 162,
+      "w": 135,
+      "h": 18,
+      "active": true
+    },
+    {
+      "id": "pl_r3_ped_step",
+      "x": 2000,
+      "y": 222,
+      "w": 90,
+      "h": 30,
+      "active": true,
+      "solidBlock": true
+    },
+    {
+      "id": "pl_r3_ped_top",
+      "x": 2090,
+      "y": 192,
+      "w": 145,
+      "h": 60,
+      "active": true,
+      "solidBlock": true
+    },
+    {
+      "id": "pl_r3_cliff_arch",
+      "x": 2199,
+      "y": -900,
+      "w": 48,
+      "h": 1014,
+      "active": true,
+      "solidBlock": true,
+      "stoneArch": true
+    },
+    {
+      "id": "pl_r4_leftwall",
+      "x": 2169,
+      "y": 252,
+      "w": 32,
+      "h": 195,
+      "active": true,
+      "solidBlock": true,
+      "stoneArch": true
+    },
+    {
+      "id": "pl_r4_step1",
+      "x": 2273,
+      "y": 244,
+      "w": 82,
+      "h": 20,
+      "active": true
+    },
+    {
+      "id": "pl_r4_step2",
+      "x": 2201,
+      "y": 298,
+      "w": 145,
+      "h": 20,
+      "active": true
+    },
+    {
+      "id": "pl_r4_floor",
+      "x": 2201,
+      "y": 392,
+      "w": 809,
+      "h": 55,
+      "active": true
+    },
+    {
+      "id": "pl_r4_ceiling",
+      "x": 2410,
+      "y": -900,
+      "w": 531,
+      "h": 1168,
+      "active": true,
+      "solidBlock": true,
+      "stoneArch": true,
+      "archTrimBottom": true
+    },
+    {
+      "id": "pl_r4_treasure",
+      "x": 2730,
+      "y": 346,
+      "w": 100,
+      "h": 18,
+      "active": true
+    },
+    {
+      "id": "pl_r4_endwall",
+      "x": 3010,
+      "y": 275,
+      "w": 36,
+      "h": 172,
+      "active": true,
+      "solidBlock": true,
+      "stoneArch": true
+    },
+    {
+      "id": "pl_r5_meadow",
+      "x": 2941,
+      "y": 220,
+      "w": 764,
+      "h": 55,
+      "active": true
+    },
+    {
+      "id": "pl_r5_arch",
+      "x": 3160,
+      "y": 174,
+      "w": 120,
+      "h": 18,
+      "active": true
+    },
+    {
+      "id": "intro_adri_1",
+      "x": 3350,
+      "y": 172,
+      "w": 105,
+      "h": 18,
+      "active": true,
+      "invisible": true
+    },
+    {
+      "id": "intro_adri_2",
+      "x": 3460,
+      "y": 124,
+      "w": 105,
+      "h": 18,
+      "active": true,
+      "invisible": true
+    },
+    {
+      "id": "intro_adri_3",
+      "x": 3350,
+      "y": 76,
+      "w": 105,
+      "h": 18,
+      "active": true,
+      "invisible": true
+    },
+    {
+      "id": "adri_number8",
+      "x": 3460,
+      "y": 30,
+      "w": 155,
+      "h": 18,
+      "active": true
+    },
+    {
+      "id": "pl_r5_star_cloud",
+      "x": 3650,
+      "y": 22,
+      "w": 100,
+      "h": 18,
+      "active": true
+    },
+    {
+      "id": "pl_r5_altar_plaza",
+      "x": 3705,
+      "y": 200,
+      "w": 240,
+      "h": 55,
+      "active": true,
+      "solidBlock": true
+    },
+    {
+      "id": "pl_r5_tower",
+      "x": 3909,
+      "y": -900,
+      "w": 48,
+      "h": 1022,
+      "active": true,
+      "solidBlock": true,
+      "stoneArch": true,
+      "archTrimBottom": true
+    },
+    {
+      "id": "pl_r6_walk",
+      "x": 3945,
+      "y": 200,
+      "w": 198,
+      "h": 55,
+      "active": true
+    },
+    {
+      "id": "pl_r6_over",
+      "x": 3987,
+      "y": 148,
+      "w": 95,
+      "h": 18,
+      "active": true
+    },
+    {
+      "id": "br_plat_2",
+      "x": 4215,
+      "y": 200,
+      "w": 500,
+      "h": 55,
+      "active": false
+    },
+    {
+      "id": "pl_r6_launch",
+      "x": 4751,
+      "y": 200,
+      "w": 114,
+      "h": 55,
+      "active": true
+    },
+    {
+      "id": "pl_r6_cloud_mid",
+      "x": 4775,
+      "y": 18,
+      "w": 215,
+      "h": 22,
+      "active": true
+    },
+    {
+      "id": "pl_r6_star4_ledge",
+      "x": 4440,
+      "y": -18,
+      "w": 300,
+      "h": 18,
+      "active": true
+    },
+    {
+      "id": "v4_sanctuary",
+      "x": 4910,
+      "y": -135,
+      "w": 505,
+      "h": 60,
+      "active": true
+    },
+    {
+      "id": "b1_wtower",
+      "x": 941,
+      "y": -900,
+      "w": 48,
+      "h": 1074,
+      "active": true,
+      "solidBlock": true,
+      "stoneArch": true,
+      "archTrimBottom": true
+    },
+    {
+      "id": "b1_lintel",
+      "x": 989,
+      "y": 138,
+      "w": 316,
+      "h": 36,
+      "active": true,
+      "solidBlock": true,
+      "stoneArch": true,
+      "archTrimBottom": true
+    },
+    {
+      "id": "b1_step",
+      "x": 1325,
+      "y": 196,
+      "w": 78,
+      "h": 18,
+      "active": true
+    },
+    {
+      "id": "b1_well_deck",
+      "x": 893,
+      "y": 252,
+      "w": 72,
+      "h": 16,
+      "active": true,
+      "woodDeck": true
+    },
+    {
+      "id": "b1_wcliff",
+      "x": 861,
+      "y": 307,
+      "w": 32,
+      "h": 204,
+      "active": true,
+      "solidBlock": true,
+      "stoneArch": true
+    },
+    {
+      "id": "b1_basin",
+      "x": 893,
+      "y": 456,
+      "w": 572,
+      "h": 55,
+      "active": true
+    },
+    {
+      "id": "b1_ecliff",
+      "x": 1465,
+      "y": 307,
+      "w": 36,
+      "h": 204,
+      "active": true,
+      "solidBlock": true,
+      "stoneArch": true
+    },
+    {
+      "id": "v4_build_wtower",
+      "x": 4191,
+      "y": -900,
+      "w": 48,
+      "h": 1022,
+      "active": true,
+      "solidBlock": true,
+      "stoneArch": true,
+      "archTrimBottom": true
+    },
+    {
+      "id": "v4_build_lintel",
+      "x": 4239,
+      "y": 86,
+      "w": 316,
+      "h": 36,
+      "active": true,
+      "solidBlock": true,
+      "stoneArch": true,
+      "archTrimBottom": true
+    },
+    {
+      "id": "v4_build_step",
+      "x": 4575,
+      "y": 144,
+      "w": 78,
+      "h": 18,
+      "active": true
+    },
+    {
+      "id": "v4_build_well_deck",
+      "x": 4143,
+      "y": 200,
+      "w": 72,
+      "h": 16,
+      "active": true,
+      "woodDeck": true
+    },
+    {
+      "id": "v4_build_wcliff",
+      "x": 4111,
+      "y": 255,
+      "w": 32,
+      "h": 204,
+      "active": true,
+      "solidBlock": true,
+      "stoneArch": true
+    },
+    {
+      "id": "v4_build_basin",
+      "x": 4143,
+      "y": 404,
+      "w": 572,
+      "h": 55,
+      "active": true
+    },
+    {
+      "id": "v4_build_ecliff",
+      "x": 4715,
+      "y": 235,
+      "w": 36,
+      "h": 224,
+      "active": true,
+      "solidBlock": true,
+      "stoneArch": true
+    }
+  ],
+  "ladders": [
+    {
+      "id": "ladder_r4_cave",
+      "x": 2310,
+      "y": 298,
+      "h": 94
+    }
+  ],
+  "bridges": [
+    {
+      "id": "b1",
+      "x": 965,
+      "y": 252,
+      "w": 500,
+      "h": 16,
+      "platformId": "br_plat_1",
+      "promptX": 923,
+      "promptY": 228,
+      "built": false
+    },
+    {
+      "id": "v4_build",
+      "x": 4215,
+      "y": 200,
+      "w": 500,
+      "h": 16,
+      "platformId": "br_plat_2",
+      "promptX": 4173,
+      "promptY": 176,
+      "built": false
+    }
+  ],
+  "springs": [
+    {
+      "id": "spring_r1",
+      "x": 432,
+      "y": 156,
+      "w": 26,
+      "h": 12,
+      "power": -595,
+      "targetPlatform": "pl_r1_lookout"
+    },
+    {
+      "id": "spring_r4_exit",
+      "x": 2963,
+      "y": 380,
+      "w": 26,
+      "h": 12,
+      "power": -655,
+      "targetPlatform": "pl_r5_meadow"
+    },
+    {
+      "id": "spring_r6_1",
+      "x": 4805,
+      "y": 188,
+      "w": 26,
+      "h": 12,
+      "power": -620,
+      "targetPlatform": "pl_r6_cloud_mid"
+    },
+    {
+      "id": "spring_r6_2",
+      "x": 4940,
+      "y": 6,
+      "w": 26,
+      "h": 12,
+      "power": -585,
+      "targetPlatform": "v4_sanctuary"
+    },
+    {
+      "id": "sp_b1_rescue",
+      "x": 911,
+      "y": 444,
+      "w": 26,
+      "h": 12,
+      "power": -648,
+      "targetPlatform": "b1_well_deck"
+    },
+    {
+      "id": "sp_v4_build_rescue",
+      "x": 4161,
+      "y": 392,
+      "w": 26,
+      "h": 12,
+      "power": -648,
+      "targetPlatform": "v4_build_well_deck"
+    }
+  ],
+  "gates": [
+    {
+      "id": "gate_r1",
+      "x": 740,
+      "y": 174,
+      "w": 28,
+      "h": 78,
+      "open": false
+    },
+    {
+      "id": "gate_r3",
+      "x": 2209,
+      "y": 114,
+      "w": 28,
+      "h": 78,
+      "open": false
+    },
+    {
+      "id": "gate_r4_crate",
+      "x": 2551,
+      "y": 268,
+      "w": 28,
+      "h": 124,
+      "open": false
+    },
+    {
+      "id": "gate_r4_belcebu",
+      "x": 2665,
+      "y": 268,
+      "w": 28,
+      "h": 124,
+      "open": false
+    },
+    {
+      "id": "gate_r4_shaft",
+      "x": 2907,
+      "y": 268,
+      "w": 28,
+      "h": 124,
+      "open": false
+    },
+    {
+      "id": "gate_r5",
+      "x": 3919,
+      "y": 122,
+      "w": 28,
+      "h": 78,
+      "open": false
+    }
+  ],
+  "crates": [
+    {
+      "id": "cr1",
+      "x": 2380,
+      "y": 366,
+      "w": 26,
+      "h": 26,
+      "label": "+",
+      "minX": 2265,
+      "maxX": 2520
+    }
+  ],
+  "plates": [
+    {
+      "id": "pl1",
+      "x": 2480,
+      "y": 386,
+      "w": 36,
+      "h": 8,
+      "opensGate": "gate_r4_crate"
+    }
+  ],
+  "buriedSpots": [
+    {
+      "id": "dig_n4",
+      "x": 1905,
+      "y": 242,
+      "spawnsItemId": "item_n4",
+      "dug": false
+    }
+  ],
+  "tunnels": [
+    {
+      "id": "intro_belcebu",
+      "x": 2615,
+      "y": 382,
+      "exitX": 2740,
+      "opensGate": "gate_r4_belcebu",
+      "completed": false
+    }
+  ],
+  "carryItems": [
+    {
+      "id": "item_n2",
+      "label": "2",
+      "color": "#42c985",
+      "x": 380,
+      "y": -14,
+      "buried": false
+    },
+    {
+      "id": "item_n4",
+      "label": "4",
+      "color": "#ffd24c",
+      "x": 1905,
+      "y": 228,
+      "buried": true
+    },
+    {
+      "id": "v4_relic",
+      "label": "6",
+      "color": "#63e6be",
+      "x": 2840,
+      "y": 370,
+      "buried": false
+    },
+    {
+      "id": "item_n8",
+      "label": "8",
+      "color": "#f0645a",
+      "x": 3520,
+      "y": 8,
+      "buried": false
+    }
+  ],
+  "altars": [
+    {
+      "id": "altar_n2",
+      "x": 625,
+      "y": 238,
+      "w": 38,
+      "h": 14,
+      "accepts": "item_n2",
+      "label": "1+1",
+      "hudSlot": 0,
+      "opensGate": "gate_r1"
+    },
+    {
+      "id": "altar_n4",
+      "x": 2133,
+      "y": 178,
+      "w": 38,
+      "h": 14,
+      "accepts": "item_n4",
+      "label": "2+2",
+      "hudSlot": 1,
+      "opensGate": "gate_r3"
+    },
+    {
+      "id": "v4_altar",
+      "x": 2875,
+      "y": 378,
+      "w": 38,
+      "h": 14,
+      "accepts": "v4_relic",
+      "label": "3+3",
+      "hudSlot": 3,
+      "opensGate": "gate_r4_shaft"
+    },
+    {
+      "id": "altar_n8",
+      "x": 3815,
+      "y": 186,
+      "w": 38,
+      "h": 14,
+      "accepts": "item_n8",
+      "label": "4+4",
+      "hudSlot": 2,
+      "opensGate": "gate_r5"
+    }
+  ],
+  "enemies": [
+    {
+      "id": "en_1",
+      "type": "patrol",
+      "x": 1700,
+      "y": 234,
+      "w": 26,
+      "h": 18,
+      "minX": 1655,
+      "maxX": 1755,
+      "vx": 36
+    },
+    {
+      "id": "en_2",
+      "type": "patrol",
+      "x": 3215,
+      "y": 202,
+      "w": 26,
+      "h": 18,
+      "minX": 3165,
+      "maxX": 3270,
+      "vx": -40
+    },
+    {
+      "id": "en_3",
+      "type": "patrol",
+      "x": 4040,
+      "y": 182,
+      "w": 26,
+      "h": 18,
+      "minX": 3995,
+      "maxX": 4085,
+      "vx": 42,
+      "baseY": 182
+    }
+  ],
+  "checkpoints": [
+    {
+      "id": "cp_1",
+      "x": 1515,
+      "y": 252
+    },
+    {
+      "id": "cp_2",
+      "x": 3050,
+      "y": 220
+    },
+    {
+      "id": "cp_3",
+      "x": 4990,
+      "y": -135
+    }
+  ],
+  "chest": {
+    "x": 2785,
+    "y": 320
+  },
+  "secretRoom": {
+    "x": 2245,
+    "y": 298,
+    "width": 950
+  },
+  "hearts": [
+    {
+      "id": "heart_1",
+      "x": 1074,
+      "y": 112
+    },
+    {
+      "id": "heart_2",
+      "x": 4032,
+      "y": 123
+    }
+  ],
+  "stars": [
+    {
+      "id": "star_1",
+      "x": 1783,
+      "y": 136
+    },
+    {
+      "id": "star_2",
+      "x": 2749,
+      "y": 320
+    },
+    {
+      "id": "star_3",
+      "x": 3700,
+      "y": -4
+    },
+    {
+      "id": "star_4",
+      "x": 4495,
+      "y": -44
+    }
+  ],
+  "coins": [
+    {
+      "id": "c01",
+      "x": 135,
+      "y": 226
+    },
+    {
+      "id": "c02",
+      "x": 170,
+      "y": 206
+    },
+    {
+      "id": "c03",
+      "x": 245,
+      "y": 184
+    },
+    {
+      "id": "c04",
+      "x": 315,
+      "y": 158
+    },
+    {
+      "id": "c05",
+      "x": 365,
+      "y": 142
+    },
+    {
+      "id": "c06",
+      "x": 445,
+      "y": 110
+    },
+    {
+      "id": "c07",
+      "x": 445,
+      "y": 66
+    },
+    {
+      "id": "c08",
+      "x": 448,
+      "y": -18
+    },
+    {
+      "id": "c09",
+      "x": 543,
+      "y": 114
+    },
+    {
+      "id": "c10",
+      "x": 588,
+      "y": 204
+    },
+    {
+      "id": "c11",
+      "x": 995,
+      "y": 222
+    },
+    {
+      "id": "c12",
+      "x": 1065,
+      "y": 204
+    },
+    {
+      "id": "c13",
+      "x": 1135,
+      "y": 204
+    },
+    {
+      "id": "c14",
+      "x": 1205,
+      "y": 222
+    },
+    {
+      "id": "c15",
+      "x": 1630,
+      "y": 180
+    },
+    {
+      "id": "c16",
+      "x": 1695,
+      "y": 150
+    },
+    {
+      "id": "c17",
+      "x": 1747,
+      "y": 136
+    },
+    {
+      "id": "c18",
+      "x": 2040,
+      "y": 196
+    },
+    {
+      "id": "c19",
+      "x": 2280,
+      "y": 218
+    },
+    {
+      "id": "c20",
+      "x": 2279,
+      "y": 338
+    },
+    {
+      "id": "c21",
+      "x": 2430,
+      "y": 366
+    },
+    {
+      "id": "c22",
+      "x": 2976,
+      "y": 330
+    },
+    {
+      "id": "c23",
+      "x": 2979,
+      "y": 194
+    },
+    {
+      "id": "c24",
+      "x": 2979,
+      "y": 166
+    },
+    {
+      "id": "c25",
+      "x": 3193,
+      "y": 148
+    },
+    {
+      "id": "c26",
+      "x": 3245,
+      "y": 148
+    },
+    {
+      "id": "c27",
+      "x": 3400,
+      "y": 149
+    },
+    {
+      "id": "c28",
+      "x": 3508,
+      "y": 98
+    },
+    {
+      "id": "c29",
+      "x": 3398,
+      "y": 50
+    },
+    {
+      "id": "c30",
+      "x": 3679,
+      "y": 166
+    },
+    {
+      "id": "c31",
+      "x": 4250,
+      "y": 150
+    },
+    {
+      "id": "c32",
+      "x": 4343,
+      "y": 146
+    },
+    {
+      "id": "c33",
+      "x": 4430,
+      "y": 150
+    },
+    {
+      "id": "c34",
+      "x": 4818,
+      "y": 115
+    },
+    {
+      "id": "c35",
+      "x": 4818,
+      "y": 62
+    },
+    {
+      "id": "c36",
+      "x": 4953,
+      "y": -45
+    },
+    {
+      "id": "c37",
+      "x": 4948,
+      "y": -161
+    },
+    {
+      "id": "c38",
+      "x": 5085,
+      "y": -161
+    },
+    {
+      "id": "c39",
+      "x": 5130,
+      "y": -175
+    },
+    {
+      "id": "c40",
+      "x": 5168,
+      "y": -161
+    },
+    {
+      "id": "c_b1_step",
+      "x": 1364,
+      "y": 170
+    },
+    {
+      "id": "c_b1_t1",
+      "x": 1154,
+      "y": 112
+    },
+    {
+      "id": "c_b1_t2",
+      "x": 1229,
+      "y": 112
+    },
+    {
+      "id": "c_v4_build_step",
+      "x": 4614,
+      "y": 118
+    },
+    {
+      "id": "c_v4_build_t1",
+      "x": 4318,
+      "y": 60
+    },
+    {
+      "id": "c_v4_build_t2",
+      "x": 4403,
+      "y": 48
+    },
+    {
+      "id": "c_v4_build_t3",
+      "x": 4485,
+      "y": 60
+    }
+  ],
+  "signs": [
+    {
+      "x": 105,
+      "y": 252,
+      "text": "¡Salta por los escalones siguiendo las monedas!"
+    },
+    {
+      "x": 855,
+      "y": 252,
+      "text": "El río es muy ancho. ¡Papá puede construir un puente!"
+    },
+    {
+      "x": 1870,
+      "y": 252,
+      "text": "¿Ves destellos dorados en la tierra? ¡Llama a Paloma!"
+    },
+    {
+      "x": 2355,
+      "y": 392,
+      "text": "Empuja la caja [+] hasta la placa dorada."
+    },
+    {
+      "x": 3315,
+      "y": 220,
+      "text": "El [8] brilla en lo alto. ¡Adri revelará los escalones!"
+    },
+    {
+      "x": 4755,
+      "y": 200,
+      "text": "¡Salta en los trampolines hacia el Santuario de Melchor!"
+    }
+  ],
+  "kingNPC": {
+    "king": "melchor",
+    "x": 5210,
+    "y": -173
+  },
+  "portal": {
+    "x": 5300,
+    "y": -211,
+    "w": 54,
+    "h": 76,
+    "requiredFlags": [
+      "altar_n2",
+      "altar_n4",
+      "v4_altar",
+      "altar_n8",
+      "b1",
+      "v4_build"
+    ]
+  }
+}
